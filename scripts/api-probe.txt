@@ -1,5 +1,2 @@
-list:net/minecraft/client/renderer/rendertype/
-net.minecraft.client.renderer.rendertype.RenderTypes entityCutout|entityTranslucent|entitySolid
-net.minecraft.client.model.Model public|protected
-list:net/minecraft/client/renderer/entity/layers/Deadmau5
-code:net.minecraft.client.renderer.entity.layers.Deadmau5EarsLayer
+net.minecraft.client.renderer.entity.state.EntityRenderState outlineColor|isInvisible
+net.minecraft.client.renderer.entity.state.LivingEntityRenderState isInvisible
