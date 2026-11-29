@@ -72,7 +72,7 @@ public final class SkillEngine {
 		long readyAt = cds.getOrDefault(skillId, 0L);
 		if (readyAt > serverTick) {
 			double left = (readyAt - serverTick) / 20.0;
-			player.sendSystemMessage(Component.literal(String.format("[AS] %s 쿨타임 %.1f초", skill.name(), left)));
+			player.sendOverlayMessage(Component.literal(String.format("%s 쿨타임 %.1f초", skill.name(), left)));
 			return;
 		}
 		cds.put(skillId, serverTick + skill.cooldownTicks());
