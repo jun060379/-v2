@@ -25,7 +25,18 @@ jobs:
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: build
-        run: ./gradlew build
+        run: |
+          set -o pipefail
+          ./gradlew build --console=plain 2>&1 | tee build.log
+      - name: report compile errors
+        if: failure()
+        run: |
+          # 컴파일 에러를 공개 annotation으로 남김 (로그 없이도 원인 확인용)
+          grep -E "error:|FAILURE|What went wrong" -A3 build.log | head -c 60000 > errors.txt || true
+          python3 -c "import sys;t=open('errors.txt').read().replace('%','%25').replace('\r','').replace('\n','%0A');print('::error title=build log::'+t)"
+      - name: api probe
+        if: always()
+        run: bash scripts/api-probe.sh || true
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:
