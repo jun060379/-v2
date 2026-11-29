@@ -5,6 +5,9 @@ import com.jun060379.abilitysurvival.client.motion.LocomotionTuning;
 import com.jun060379.abilitysurvival.client.motion.ProceduralLocomotion;
 import com.zigythebird.playeranim.api.PlayerAnimationFactory;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.minecraft.world.InteractionResult;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.server.packs.PackType;
 
@@ -24,5 +27,13 @@ public class AbilitySurvivalClient implements ClientModInitializer {
 		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(AbilitySurvival.id("locomotion_tuning"),
 				new LocomotionTuning());
 		SkillAnimations.init();
+		ClientTickEvents.END_CLIENT_TICK.register(ComboController::clientTick);
+		// 맞힌 순간 히트스톱 (내 캐릭터, 클라이언트 쪽에서만)
+		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+			if (level.isClientSide()) {
+				ComboController.onHit();
+			}
+			return InteractionResult.PASS;
+		});
 	}
 }

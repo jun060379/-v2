@@ -3,7 +3,9 @@
 	"package": "com.jun060379.abilitysurvival.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"LivingEntitySwingMixin"
+		"LivingEntitySwingMixin",
+		"MinecraftAttackMixin",
+		"MinecraftInvoker"
 	],
 	"injectors": {
 		"defaultRequire": 1

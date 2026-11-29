@@ -6,7 +6,12 @@ import com.zigythebird.playeranim.animation.PlayerAnimResources;
 import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranim.api.PlayerAnimationAccess;
 import com.zigythebird.playeranim.api.PlayerAnimationFactory;
+import com.zigythebird.playeranimcore.animation.layered.modifier.SpeedModifier;
 import com.zigythebird.playeranimcore.enums.PlayState;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Avatar;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.Identifier;
@@ -17,13 +22,29 @@ import net.minecraft.resources.Identifier;
  */
 public final class SkillAnimations {
 	public static final Identifier LAYER = AbilitySurvival.id("skill");
+	private static final Map<Avatar, SpeedModifier> SPEEDS = new WeakHashMap<>();
+
+	/** 내 캐릭터의 모션 재생 속도 (히트스톱에 사용: 0 = 멈춤, 1 = 정상) */
+	public static void setLocalSpeed(float speed) {
+		var player = Minecraft.getInstance().player;
+		SpeedModifier mod = player == null ? null : SPEEDS.get(player);
+		if (mod != null) {
+			mod.speed = speed;
+		}
+	}
 
 	private SkillAnimations() {
 	}
 
 	public static void init() {
-		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, 1500,
-				player -> new PlayerAnimationController(player, (controller, state, animSetter) -> PlayState.STOP));
+		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, 1500, player -> {
+			var controller = new PlayerAnimationController(player, (c, state, animSetter) -> PlayState.STOP);
+			// 히트스톱용 속도 조절
+			SpeedModifier speed = new SpeedModifier(1f);
+			controller.addModifierLast(speed);
+			SPEEDS.put(player, speed);
+			return controller;
+		});
 
 		ClientPlayNetworking.registerGlobalReceiver(PlayAnimationPayload.TYPE, (payload, context) -> {
 			var level = context.client().level;

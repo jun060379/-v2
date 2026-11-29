@@ -1,4 +1,1 @@
-net.minecraft.client.Minecraft startAttack|continueAttack|missTime|rightClickDelay
-net.minecraft.client.KeyMapping click|getKey|consumeClick|clickCount|setDown
-net.minecraft.client.Options keyAttack
-net.minecraft.world.entity.Entity push\(|addDeltaMovement
+net.minecraft.world.entity.Avatar public
