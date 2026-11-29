@@ -18,6 +18,10 @@ while read -r cls pat; do
 		javap -cp "$FJAR:$JAR" -p "${cls#fabric:}" 2>&1 | head -40 | emit "fabric ${cls##*.}"
 		continue
 	fi
+	if [[ "$cls" == code:* ]]; then
+		c="${cls#code:}"; javap -cp "$JAR" -c -p "${c%%#*}" 2>&1 | grep -E "invoke|Method|public|private" | head -60 | emit "code ${c##*.}"
+		continue
+	fi
 	if [[ "$cls" == list:* ]]; then
 		unzip -l "$JAR" | awk '{print $4}' | grep "^${cls#list:}" | grep -v '\$' | head -80 | emit "list"
 		continue
