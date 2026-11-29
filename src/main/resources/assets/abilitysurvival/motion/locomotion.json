@@ -10,16 +10,16 @@
 	"breath_speed": 0.07,
 	"leg_swing": 0.75,
 	"leg_swing_sprint": 0.35,
-	"arm_swing": 0.55,
+	"arm_swing": 0.45,
 	"arm_swing_sprint": 0.45,
 	"lean_walk": 0.06,
-	"lean_sprint": 0.32,
-	"lean_accel": 0.18,
+	"lean_sprint": 0.25,
+	"lean_accel": 0.12,
 	"lean_land": 0.3,
-	"torso_twist": 0.12,
+	"torso_twist": 0.07,
 	"torso_bend_idle": 0.03,
 	"torso_bend_land": 0.35,
-	"knee_walk": 0.55,
+	"knee_walk": 0.45,
 	"knee_sprint": 0.4,
 	"knee_land": 0.8,
 	"knee_idle": 0.04,
@@ -30,5 +30,5 @@
 	"air_arm": -0.5,
 	"elbow_idle": 0.12,
 	"elbow_walk": 0.15,
-	"elbow_sprint": 0.75
+	"elbow_sprint": 0.6
 }

@@ -19,6 +19,8 @@ import org.jetbrains.annotations.NotNull;
  * 웅크리기·수영·탑승·겉날개·잠자기는 아직 바닐라에 맡긴다.
  */
 public class ProceduralLocomotion implements IAnimation {
+	/** 이 라이브러리 좌표계에서 굽힘은 음수가 정방향(무릎 뒤로, 팔꿈치 앞으로). 게임에서 확인 후 반전함 */
+	private static final float BEND = -1f;
 	private final Avatar player;
 
 	// 틱 단위로 갱신되는 상태 (이전 틱 값은 보간용)
@@ -115,31 +117,31 @@ public class ProceduralLocomotion implements IAnimation {
 			case "torso" -> {
 				float lean = get("lean_walk", 0.06f) * a + get("lean_sprint", 0.32f) * s + get("lean_accel", 0.18f) * acc
 						+ get("lean_land", 0.3f) * land;
-				bone.rotation.x = -lean;
+				bone.rotation.x = lean;
 				bone.rotation.y = sin * get("torso_twist", 0.12f) * a;
-				bone.bend = get("torso_bend_idle", 0.03f) * (1 + breath) * (1 - a) + get("torso_bend_land", 0.35f) * land;
+				bone.bend = BEND * (get("torso_bend_idle", 0.03f) * (1 + breath) * (1 - a) + get("torso_bend_land", 0.35f) * land);
 			}
 			case "right_leg" -> {
 				bone.rotation.x = ground * (sin * legSwing * a) + air * get("air_leg_r", -0.55f) - land * 0.2f;
-				bone.bend = ground * (get("knee_walk", 0.55f) + get("knee_sprint", 0.4f) * s) * kneeR * a
-						+ air * get("air_knee_r", 0.9f) + land * get("knee_land", 0.8f) + get("knee_idle", 0.04f);
+				bone.bend = BEND * (ground * (get("knee_walk", 0.55f) + get("knee_sprint", 0.4f) * s) * kneeR * a
+						+ air * get("air_knee_r", 0.9f) + land * get("knee_land", 0.8f) + get("knee_idle", 0.04f));
 			}
 			case "left_leg" -> {
 				bone.rotation.x = ground * (-sin * legSwing * a) + air * get("air_leg_l", 0.25f) + land * 0.15f;
-				bone.bend = ground * (get("knee_walk", 0.55f) + get("knee_sprint", 0.4f) * s) * kneeL * a
-						+ air * get("air_knee_l", 0.5f) + land * get("knee_land", 0.8f) + get("knee_idle", 0.04f);
+				bone.bend = BEND * (ground * (get("knee_walk", 0.55f) + get("knee_sprint", 0.4f) * s) * kneeL * a
+						+ air * get("air_knee_l", 0.5f) + land * get("knee_land", 0.8f) + get("knee_idle", 0.04f));
 			}
 			case "right_arm" -> {
 				bone.rotation.x = ground * (-sin * armSwing * a) + air * get("air_arm", -0.5f) + breath * 0.02f * (1 - a);
 				bone.rotation.z = bone.rotation.z + air * 0.35f + 0.03f * (1 - a);
-				bone.bend = get("elbow_idle", 0.12f) + get("elbow_walk", 0.15f) * a + get("elbow_sprint", 0.75f) * s
-						+ air * 0.3f;
+				bone.bend = BEND * (get("elbow_idle", 0.12f) + get("elbow_walk", 0.15f) * a + get("elbow_sprint", 0.75f) * s
+						+ air * 0.3f);
 			}
 			case "left_arm" -> {
 				bone.rotation.x = ground * (sin * armSwing * a) + air * get("air_arm", -0.5f) + breath * 0.02f * (1 - a);
 				bone.rotation.z = bone.rotation.z - air * 0.35f - 0.03f * (1 - a);
-				bone.bend = get("elbow_idle", 0.12f) + get("elbow_walk", 0.15f) * a + get("elbow_sprint", 0.75f) * s
-						+ air * 0.3f;
+				bone.bend = BEND * (get("elbow_idle", 0.12f) + get("elbow_walk", 0.15f) * a + get("elbow_sprint", 0.75f) * s
+						+ air * 0.3f);
 			}
 			default -> {
 			}
