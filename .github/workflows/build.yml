@@ -6,6 +6,9 @@
 name: build
 on: [pull_request, push]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -28,3 +31,18 @@ jobs:
         with:
           name: Artifacts
           path: build/libs/
+      - name: prepare latest jar
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          mkdir -p release
+          cp "$(ls build/libs/abilitysurvival-*.jar | grep -v -- '-sources')" release/abilitysurvival.jar
+      - name: publish latest release
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: 최신 빌드
+          body: main 브랜치에 push할 때마다 자동으로 갱신되는 최신 빌드.
+          prerelease: true
+          make_latest: false
+          files: release/abilitysurvival.jar

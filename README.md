@@ -3,6 +3,10 @@
 능력자 서바이벌 + 이터널 리턴풍 스킬 모드. Fabric / Minecraft 26.1.2.
 
 ## 빌드 받기
+**바로 받기 (폰 추천):** https://github.com/jun060379/-v2/releases/download/latest/abilitysurvival.jar
+
+main에 push할 때마다 위 파일이 최신으로 바뀐다. 아래는 다른 방법.
+
 push할 때마다 GitHub Actions가 자동으로 빌드한다.
 저장소 → **Actions** → 최신 실행 → 아래 **Artifacts**에서 zip을 받으면 안에 모드 .jar가 있다.
 (`-sources.jar`가 아닌 쪽을 `mods` 폴더에 넣는다. Fabric API도 같이 필요.)
