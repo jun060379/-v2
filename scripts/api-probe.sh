@@ -15,7 +15,7 @@ emit() { python3 -c "import sys;t=sys.stdin.read()[:3800].replace('%','%25').rep
 while read -r cls pat; do
 	[[ -z "$cls" || "$cls" == \#* ]] && continue
 	if [[ "$cls" == fabric:* ]]; then
-		unzip -l "$FJAR" | awk '{print $4}' | grep -i "${cls#fabric:}" | head -20 | emit "fabric"
+		javap -cp "$FJAR:$JAR" -p "${cls#fabric:}" 2>&1 | head -40 | emit "fabric ${cls##*.}"
 		continue
 	fi
 	if [[ "$cls" == list:* ]]; then

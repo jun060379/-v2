@@ -1,6 +1,6 @@
-net.minecraft.client.renderer.entity.layers.RenderLayer public|protected
-net.minecraft.client.renderer.entity.player.AvatarRenderer public
-net.minecraft.client.model.player.PlayerModel public
-net.minecraft.client.renderer.SubmitNodeCollector submitModel
-list:net/minecraft/client/renderer/entity/state/AvatarRenderState
-fabric:RenderLayerRegistration
+net.minecraft.client.renderer.SubmitNodeCollector
+net.minecraft.client.renderer.OrderedSubmitNodeCollector
+fabric:net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback
+fabric:net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback$RegistrationHelper
+net.minecraft.client.renderer.entity.LivingEntityRenderer getOverlayCoords
+net.minecraft.client.model.geom.ModelPart public
