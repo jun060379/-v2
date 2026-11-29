@@ -1,0 +1,21 @@
+{
+	"name": "Ability Survival",
+	"image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+	"features": {
+		"ghcr.io/devcontainers/features/java:1": {
+			"version": "25",
+			"jdkDistro": "tem",
+			"installGradle": false
+		}
+	},
+	"hostRequirements": {
+		"cpus": 2,
+		"memory": "8gb"
+	},
+	"postCreateCommand": "sudo apt-get update && sudo apt-get install -y jq && chmod +x gradlew scripts/*.sh",
+	"customizations": {
+		"vscode": {
+			"extensions": ["vscjava.vscode-java-pack"]
+		}
+	}
+}
