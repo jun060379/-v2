@@ -9,9 +9,15 @@ for j in $(find ~/.gradle .gradle -name '*.jar' 2>/dev/null | grep -i minecraft 
 	if unzip -l "$j" 2>/dev/null | grep -q 'net/minecraft/client/Minecraft.class'; then JAR="$j"; break; fi
 done
 [[ -n "$JAR" ]] || { echo "::warning title=api probe::minecraft jar not found"; exit 0; }
+# Fabric API 렌더링 모듈도 같이 검색 (fabric: 접두어)
+FJAR=$(find ~/.gradle -name 'fabric-rendering-v1*.jar' 2>/dev/null | grep -v sources | head -1)
 emit() { python3 -c "import sys;t=sys.stdin.read()[:3800].replace('%','%25').replace('\r','').replace('\n','%0A');print('::notice title=api probe '+sys.argv[1]+'::'+t)" "$1"; }
 while read -r cls pat; do
 	[[ -z "$cls" || "$cls" == \#* ]] && continue
+	if [[ "$cls" == fabric:* ]]; then
+		unzip -l "$FJAR" | awk '{print $4}' | grep -i "${cls#fabric:}" | head -20 | emit "fabric"
+		continue
+	fi
 	if [[ "$cls" == list:* ]]; then
 		unzip -l "$JAR" | awk '{print $4}' | grep "^${cls#list:}" | grep -v '\$' | head -80 | emit "list"
 		continue
