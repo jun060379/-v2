@@ -16,9 +16,11 @@ import net.minecraft.server.packs.PackType;
 public class AbilitySurvivalClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
-		// 기본 이동 모션: 가장 낮은 우선순위. 평타(1500) 등은 이 위에 덮인다.
-		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(AbilitySurvival.id("locomotion"), 100,
-				ProceduralLocomotion::new);
+		// 기본 이동 모션은 SmoothPlayerAnimations 모드에 맡김 (같이 설치). 자체 코드(ProceduralLocomotion)는 보류.
+		if (false) {
+			PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(AbilitySurvival.id("locomotion"), 100,
+					ProceduralLocomotion::new);
+		}
 		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(AbilitySurvival.id("locomotion_tuning"),
 				new LocomotionTuning());
 		SkillAnimations.init();
