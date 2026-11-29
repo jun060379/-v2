@@ -93,11 +93,12 @@ def pose_at(bones, t, negate_xy):
         b = bones.get(name, {})
         rot = sample(keyframes(b["rotation"]), t) if "rotation" in b else None
         pos = sample(keyframes(b["position"]), t) if "position" in b else None
+        bend = sample(keyframes(b["bend"]), t) if "bend" in b else None
         rot = rot or [0, 0, 0]
         pos = pos or [0, 0, 0]
         if negate_xy:
             rot = [-rot[0], -rot[1], rot[2]]
-        pose[name] = ([math.radians(r) for r in rot], pos)
+        pose[name] = ([math.radians(r) for r in rot], pos, math.radians(bend[0]) if bend else 0.0)
     return pose
 
 
@@ -107,16 +108,30 @@ def draw(ax, pose, elev, azim, title):
     body_rot = rot_matrix(bxr, byr, bzr)
     body_off = np.array([bpos[0], -bpos[1], bpos[2]], dtype=float)
     for name, (pivot, mn, mx, color) in PARTS.items():
-        (xr, yr, zr), pos = pose[name]
+        (xr, yr, zr), pos, bend = pose[name]
         p = np.array(pivot, dtype=float) + np.array([pos[0], -pos[1], pos[2]])
-        v, idx = box_faces(mn, mx)
-        v = (rot_matrix(xr, yr, zr) @ v.T).T + p
-        # body 뼈: 골반(모델 y=12)을 축으로 몸 전체를 돌리고 옮김 (Player Animation Library와 같은 해석)
-        v = (body_rot @ (v - hip).T).T + hip + body_off
-        # 화면용: 모델 좌표(y 아래+, 정면 -z) → 그림 좌표(위+, 정면 +y)
-        w = np.stack([v[:, 0], -v[:, 2], -v[:, 1]], axis=1)
-        polys = [[w[i] for i in f] for f in idx]
-        ax.add_collection3d(Poly3DCollection(polys, facecolor=color, edgecolor="k", linewidths=0.3, alpha=0.95))
+        pieces = []
+        if name.endswith("_arm") or name.endswith("_leg"):
+            # 관절: 팔다리를 위·아래 반으로 나눠 아래쪽을 가운데에서 굽힘 (Bendable Cuboids 근사)
+            # 굽힘 값은 음수가 정방향: 다리는 종아리가 뒤로, 팔은 아래팔이 앞으로
+            mid = (mn[1] + mx[1]) / 2
+            ang = -bend if name.endswith("_leg") else bend
+            upper = box_faces(mn, (mx[0], mid, mx[2]))
+            lv, li = box_faces((mn[0], mid, mn[2]), mx)
+            jr = rot_matrix(ang, 0, 0)
+            joint = np.array([0, mid, (mn[2] + mx[2]) / 2])
+            lv = (jr @ (lv - joint).T).T + joint
+            pieces = [upper, (lv, li)]
+        else:
+            pieces = [box_faces(mn, mx)]
+        for v, idx in pieces:
+            v = (rot_matrix(xr, yr, zr) @ v.T).T + p
+            # body 뼈: 골반(모델 y=12)을 축으로 몸 전체를 돌리고 옮김 (Player Animation Library와 같은 해석)
+            v = (body_rot @ (v - hip).T).T + hip + body_off
+            # 화면용: 모델 좌표(y 아래+, 정면 -z) → 그림 좌표(위+, 정면 +y)
+            w = np.stack([v[:, 0], -v[:, 2], -v[:, 1]], axis=1)
+            polys = [[w[i] for i in f] for f in idx]
+            ax.add_collection3d(Poly3DCollection(polys, facecolor=color, edgecolor="k", linewidths=0.3, alpha=0.95))
     # 바닥 (발바닥 높이, 모델 y=24) — 발이 파묻히는지 확인용
     g = np.array([[-14, -14, -24], [14, -14, -24], [14, 14, -24], [-14, 14, -24]])
     ax.add_collection3d(Poly3DCollection([g], facecolor="#bbbbbb", alpha=0.25, edgecolor="none"))
