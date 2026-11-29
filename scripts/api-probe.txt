@@ -1,2 +1,1 @@
-net.minecraft.client.renderer.entity.state.EntityRenderState outlineColor|isInvisible
-net.minecraft.client.renderer.entity.state.LivingEntityRenderState isInvisible
+net.minecraft.world.entity.Entity xo|zo|onGround\(\)|isPassenger\(\)|isInWater\(\)|getPose\(\)
