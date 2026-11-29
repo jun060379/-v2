@@ -4,6 +4,10 @@ plugins {
 }
 
 repositories {
+	maven {
+		name = 'redlance'
+		url = 'https://repo.redlance.org/public'
+	}
 	// Add repositories to retrieve artifacts from in here.
 	// You should only use this when depending on other mods because
 	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
@@ -29,6 +33,10 @@ dependencies {
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// 플레이어 모션 (Player Animation Library). 플레이 시 별도 모드로 설치 필요
+	implementation "com.zigythebird.playeranim:PlayerAnimationLibFabric:${project.player_anim_version}"
+	implementation "com.zigythebird.playeranim:PlayerAnimationLibCore:${project.player_anim_version}"
 }
 
 processResources {

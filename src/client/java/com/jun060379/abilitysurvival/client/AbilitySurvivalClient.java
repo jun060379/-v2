@@ -13,6 +13,7 @@ public class AbilitySurvivalClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		ModKeys.init();
+		SkillAnimations.init();
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			for (int i = 0; i < ModKeys.SKILLS.length; i++) {
 				while (ModKeys.SKILLS[i].consumeClick()) {

@@ -2,6 +2,7 @@ package com.jun060379.abilitysurvival;
 
 import com.jun060379.abilitysurvival.command.ModCommands;
 import com.jun060379.abilitysurvival.data.ModDataLoader;
+import com.jun060379.abilitysurvival.net.PlayAnimationPayload;
 import com.jun060379.abilitysurvival.net.UseSkillPayload;
 import com.jun060379.abilitysurvival.skill.SkillEngine;
 import net.fabricmc.api.ModInitializer;
@@ -22,6 +23,7 @@ public class AbilitySurvival implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		PayloadTypeRegistry.serverboundPlay().register(UseSkillPayload.TYPE, UseSkillPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(PlayAnimationPayload.TYPE, PlayAnimationPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(UseSkillPayload.TYPE,
 				(payload, context) -> SkillEngine.requestUse(context.player(), payload.slot()));
 

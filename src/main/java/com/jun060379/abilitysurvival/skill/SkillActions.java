@@ -2,6 +2,9 @@ package com.jun060379.abilitysurvival.skill;
 
 import com.jun060379.abilitysurvival.AbilitySurvival;
 import com.jun060379.abilitysurvival.core.SkillAction;
+import com.jun060379.abilitysurvival.net.PlayAnimationPayload;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -21,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
  * area_damage : radius, angle(도, 360=원형), damage, knockback, forward(중심을 앞으로 얼마나 옮길지)
  * particle    : id(바닐라 파티클), count, spread, forward, y
  * sound       : id, volume, pitch
- * animation   : id  (다음 단계에서 Player Animation Library 연결)
+ * animation   : id  (assets/<ns>/player_animations/<이름>.json)
  */
 public final class SkillActions {
 	private SkillActions() {
@@ -34,8 +37,7 @@ public final class SkillActions {
 				case "area_damage" -> areaDamage(player, a);
 				case "particle" -> particle(player, a);
 				case "sound" -> sound(player, a);
-				case "animation" -> {
-				}
+				case "animation" -> animation(player, a);
 				default -> AbilitySurvival.LOGGER.warn("모르는 스킬 동작: {}", a.type());
 			}
 		} catch (Exception e) {
@@ -105,5 +107,15 @@ public final class SkillActions {
 		}
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS,
 				(float) a.num("volume", 1.0), (float) a.num("pitch", 1.0));
+	}
+
+	private static void animation(ServerPlayer player, SkillAction a) {
+		var payload = new PlayAnimationPayload(player.getId(), a.str("id", ""));
+		ServerPlayNetworking.send(player, payload);
+		for (ServerPlayer other : PlayerLookup.tracking(player)) {
+			if (other != player) {
+				ServerPlayNetworking.send(other, payload);
+			}
+		}
 	}
 }
