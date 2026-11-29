@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>무공 모션 뷰어</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 수련장 기록 — 차분하고 정확하게, 동작 하나를 오래 들여다보는 도구
+   IDEA: 무관의 수련장 바닥에서 동작을 돌려 보는 목인장 앞 연습 기록
+   PICTURE: 화면 대부분을 차지하는 3D 무대(블록 인간 + 바닥 격자), 손가락으로 돌리기
+   COLOUR and TYPE: 먹색 바탕, 한지색 글자, 주홍 강조 / Noto Serif KR 제목 + Noto Sans KR 본문
+   LAYOUT: 위 제목, 가운데 무대, 아래 재생 막대와 동작 선택 */
+:root{color-scheme:light dark;--bg:light-dark(#f3eee4,#14110f);--panel:light-dark(#e7dfd0,#1f1b18);--ink:light-dark(#1d1915,#efe7da);--mute:light-dark(#6b6155,#a89d8e);--acc:#c8402b;--line:light-dark(#cfc4b2,#3a332d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{padding:16px max(4vw,14px) 6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+h1{font:600 clamp(24px,5vw,34px)/1.1 "Noto Serif KR",serif;margin:0}
+.sub{color:var(--mute);font-size:14px}
+.stage{position:relative;height:min(62vh,560px);min-height:320px;margin:0 max(4vw,14px);border-radius:14px;overflow:hidden;background:var(--panel);touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:12px;top:10px;font-size:13px;color:var(--mute);pointer-events:none}
+.views{position:absolute;right:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.views button{min-height:36px;padding:0 10px;font-size:13px}
+.ctl{padding:12px max(4vw,14px) 24px;display:grid;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=range]{flex:1;accent-color:var(--acc);min-width:160px;height:44px}
+.t{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+label.file{font-size:14px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.stage{height:56vh}}
+</style>
+</head>
+<body>
+<header><h1>무공 모션 뷰어</h1><span class="sub">손가락으로 돌리고, 두 손가락으로 확대</span></header>
+<div class="stage" id="stage"><canvas id="cv"></canvas><div class="hud" id="hud"></div>
+<div class="views"><button data-v="front">정면</button><button data-v="side">옆</button><button data-v="back">뒤</button><button data-v="top">위</button></div></div>
+<div class="ctl">
+<div class="row" id="anims"></div>
+<div class="row"><button id="play" class="on">일시정지</button><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="재생 위치"><span class="t" id="time">0.00초</span></div>
+<div class="row"><span class="note">속도</span><button data-s="0.1">0.1배</button><button data-s="0.25" class="on">0.25배</button><button data-s="0.5">0.5배</button><button data-s="1">1배</button><button id="loop" class="on">반복</button></div>
+<div class="legend"><span><i style="background:#e8b796"></i>머리</span><span><i style="background:#3b6fb6"></i>몸통</span><span><i style="background:#d9534f"></i>오른팔</span><span><i style="background:#5cb85c"></i>왼팔</span><span><i style="background:#8a4fb0"></i>오른다리</span><span><i style="background:#c9a227"></i>왼다리</span></div>
+<label class="file">다른 모션 파일 열기 <input type="file" id="file" accept=".json"></label>
+<p class="note">Player Animation Library와 같은 방식으로 해석해요. 몸통은 목, 몸 전체(body)는 골반을 축으로 돌고, 팔꿈치·무릎 굽힘을 그려요. 실제 게임과 약간 다를 수 있어요.</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const ANIMS = {"wuxia_fist_1": {"animation_length": 0.4, "bones": {"right_leg": {"rotation": {"0.00": {"vector": [10, 0, 4]}, "0.08": {"vector": [10, 0, 4]}, "0.14": {"vector": [22, 0, 4]}, "0.28": {"vector": [22, 0, 4]}, "0.40": {"vector": [10, 0, 4]}}, "position": {"0.00": {"vector": [0, 0, 0]}, "0.08": {"vector": [0, 0, 0]}, "0.14": {"vector": [0, 0, 0]}, "0.28": {"vector": [0, 0, 0]}, "0.40": {"vector": [0, 0, 0]}}, "bend": {"0.00": {"vector": [-30, 0, 0]}, "0.08": {"vector": [-30, 0, 0]}, "0.14": {"vector": [-15, 0, 0]}, "0.28": {"vector": [-15, 0, 0]}, "0.40": {"vector": [-30, 0, 0]}}}, "left_leg": {"rotation": {"0.00": {"vector": [-30, 0, -3]}, "0.08": {"vector": [-30, 0, -3]}, "0.14": {"vector": [-42, 0, -3]}, "0.28": {"vector": [-42, 0, -3]}, "0.40": {"vector": [-30, 0, -3]}}, "position": {"0.00": {"vector": [0, 0, 0]}, "0.08": {"vector": [0, 0, 0]}, "0.14": {"vector": [0, 0, 0]}, "0.28": {"vector": [0, 0, 0]}, "0.40": {"vector": [0, 0, 0]}}, "bend": {"0.00": {"vector": [-45, 0, 0]}, "0.08": {"vector": [-45, 0, 0]}, "0.14": {"vector": [-55, 0, 0]}, "0.28": {"vector": [-55, 0, 0]}, "0.40": {"vector": [-45, 0, 0]}}}, "torso": {"rotation": {"0.00": {"vector": [0, -12, 0]}, "0.08": {"vector": [0, -28, 0]}, "0.14": {"vector": [0, 22, 0]}, "0.28": {"vector": [0, 22, 0]}, "0.40": {"vector": [0, -12, 0]}}, "position": {"0.00": {"vector": [0, 0, 0]}, "0.08": {"vector": [0, 0, 0]}, "0.14": {"vector": [0, 0, 0]}, "0.28": {"vector": [0, 0, 0]}, "0.40": {"vector": [0, 0, 0]}}, "bend": {"0.00": {"vector": [0, 0, 0]}, "0.08": {"vector": [0, 0, 0]}, "0.14": {"vector": [0, 0, 0]}, "0.28": {"vector": [0, 0, 0]}, "0.40": {"vector": [0, 0, 0]}}}, "head": {"rotation": {"0.00": {"vector": [0, 0, 0]}, "0.08": {"vector": [0, 0, 0]}, "0.14": {"vector": [0, 0, 0]}, "0.28": {"vector": [0, 0, 0]}, "0.40": {"vector": [0, 0, 0]}}, "position": {"0.00": {"vector": [0, 0, 0]}, "0.08": {"vector": [0, 0, 0]}, "0.14": {"vector": [0, 0, 0]}, "0.28": {"vector": [0, 0, 0]}, "0.40": {"vector": [0, 0, 0]}}}, "right_arm": {"rotation": {"0.00": {"vector": [15, 0, 8]}, "0.08": {"vector": [28, 0, 8]}, "0.14": {"vector": [-90, 6, 0]}, "0.28": {"vector": [-90, 6, 0]}, "0.40": {"vector": [15, 0, 8]}}, "position": {"0.00": {"vector": [0, 0, 1]}, "0.08": {"vector": [0, 0, 2]}, "0.14": {"vector": [0, 0, -3]}, "0.28": {"vector": [0, 0, -3]}, "0.40": {"vector": [0, 0, 1]}}, "bend": {"0.00": {"vector": [-85, 0, 0]}, "0.08": {"vector": [-85, 0, 0]}, "0.14": {"vector": [0, 0, 0]}, "0.28": {"vector": [0, 0, 0]}, "0.40": {"vector": [-85, 0, 0]}}}, "left_arm": {"rotation": {"0.00": {"vector": [-60, -15, -5]}, "0.08": {"vector": [-60, -15, -5]}, "0.14": {"vector": [22, 0, -10]}, "0.28": {"vector": [22, 0, -10]}, "0.40": {"vector": [-60, -15, -5]}}, "position": {"0.00": {"vector": [0, 0, -1]}, "0.08": {"vector": [0, 0, -1]}, "0.14": {"vector": [0, 0, 2]}, "0.28": {"vector": [0, 0, 2]}, "0.40": {"vector": [0, 0, -1]}}, "bend": {"0.00": {"vector": [-55, 0, 0]}, "0.08": {"vector": [-55, 0, 0]}, "0.14": {"vector": [-100, 0, 0]}, "0.28": {"vector": [-100, 0, 0]}, "0.40": {"vector": [-55, 0, 0]}}}, "body": {"rotation": {"0.00": {"vector": [0, 0, 0]}, "0.08": {"vector": [0, 0, 0]}, "0.14": {"vector": [0, 0, 0]}, "0.28": {"vector": [0, 0, 0]}, "0.40": {"vector": [0, 0, 0]}}, "position": {"0.00": {"vector": [0, -1.0082926195589579, 0]}, "0.08": {"vector": [0, -1.0082926195589579, 1]}, "0.14": {"vector": [0, -1.6450838123155194, -2]}, "0.28": {"vector": [0, -1.6450838123155194, -2]}, "0.40": {"vector": [0, -1.0082926195589579, 0]}}}}}, "wuxia_fist_2": {"animation_length": 0.4, "bones": {"right_leg": {"rotation": {"0.00": {"vector": [-30, 0, 3]}, "0.08": {"vector": [-30, 0, 3]}, "0.14": {"vector": [-42, 0, 3]}, "0.28": {"vector": [-42, 0, 3]}, "0.40": {"vector": [-30, 0, 3]}}, "position": {"0.00": {"vector": [0, 0, 0]}, "0.08": {"vector": [0, 0, 0]}, "0.14": {"vector": [0, 0, 0]}, "0.28": {"vector": [0, 0, 0]}, "0.40": {"vector": [0, 0, 0]}}, "bend": {"0.00": {"vector": [-45, 0, 0]}, "0.08": {"vector": [-45, 0, 0]}, "0.14": {"vector": [-55, 0, 0]}, "0.28": {"vector": [-55, 0, 0]}, "0.40": {"vector": [-45, 0, 0]}}}, "left_leg": {"rotation": {"0.00": {"vector": [10, 0, -4]}, "0.08": {"vector": [10, 0, -4]}, "0.14": {"vector": [22, 0, -4]}, "0.28": {"vector": [22, 0, -4]}, "0.40": {"vector": [10, 0, -4]}}, "position": {"0.00": {"vector": [0, 0, 0]}, "0.08": {"vector": [0, 0, 0]}, "0.14": {"vector": [0, 0, 0]}, "0.28": {"vector": [0, 0, 0]}, "0.40": {"vector": [0, 0, 0]}}, "bend": {"0.00": {"vector": [-30, 0, 0]}, "0.08": {"vector": [-30, 0, 0]}, "0.14": {"vector": [-15, 0, 0]}, "0.28": {"vector": [-15, 0, 0]}, "0.40": {"vector": [-30, 0, 0]}}}, "torso": {"rotation": {"0.00": {"vector": [0, 12, 0]}, "0.08": {"vector": [0, 28, 0]}, "0.14": {"vector": [0, -22, 0]}, "0.28": {"vector": [0, -22, 0]}, "0.40": {"vector": [0, 12, 0]}}, "position": {"0.00": {"vector": [0, 0, 0]}, "0.08": {"vector": [0, 0, 0]}, "0.14": {"vector": [0, 0, 0]}, "0.28": {"vector": [0, 0, 0]}, "0.40": {"vector": [0, 0, 0]}}, "bend": {"0.00": {"vector": [0, 0, 0]}, "0.08": {"vector": [0, 0, 0]}, "0.14": {"vector": [0, 0, 0]}, "0.28": {"vector": [0, 0, 0]}, "0.40": {"vector": [0, 0, 0]}}}, "head": {"rotation": {"0.00": {"vector": [0, 0, 0]}, "0.08": {"vector": [0, 0, 0]}, "0.14": {"vector": [0, 0, 0]}, "0.28": {"vector": [0, 0, 0]}, "0.40": {"vector": [0, 0, 0]}}, "position": {"0.00": {"vector": [0, 0, 0]}, "0.08": {"vector": [0, 0, 0]}, "0.14": {"vector": [0, 0, 0]}, "0.28": {"vector": [0, 0, 0]}, "0.40": {"vector": [0, 0, 0]}}}, "right_arm": {"rotation": {"0.00": {"vector": [-60, 15, 5]}, "0.08": {"vector": [-60, 15, 5]}, "0.14": {"vector": [22, 0, 10]}, "0.28": {"vector": [22, 0, 10]}, "0.40": {"vector": [-60, 15, 5]}}, "position": {"0.00": {"vector": [0, 0, -1]}, "0.08": {"vector": [0, 0, -1]}, "0.14": {"vector": [0, 0, 2]}, "0.28": {"vector": [0, 0, 2]}, "0.40": {"vector": [0, 0, -1]}}, "bend": {"0.00": {"vector": [-55, 0, 0]}, "0.08": {"vector": [-55, 0, 0]}, "0.14": {"vector": [-100, 0, 0]}, "0.28": {"vector": [-100, 0, 0]}, "0.40": {"vector": [-55, 0, 0]}}}, "left_arm": {"rotation": {"0.00": {"vector": [15, 0, -8]}, "0.08": {"vector": [28, 0, -8]}, "0.14": {"vector": [-90, -6, 0]}, "0.28": {"vector": [-90, -6, 0]}, "0.40": {"vector": [15, 0, -8]}}, "position": {"0.00": {"vector": [0, 0, 1]}, "0.08": {"vector": [0, 0, 2]}, "0.14": {"vector": [0, 0, -3]}, "0.28": {"vector": [0, 0, -3]}, "0.40": {"vector": [0, 0, 1]}}, "bend": {"0.00": {"vector": [-85, 0, 0]}, "0.08": {"vector": [-85, 0, 0]}, "0.14": {"vector": [0, 0, 0]}, "0.28": {"vector": [0, 0, 0]}, "0.40": {"vector": [-85, 0, 0]}}}, "body": {"rotation": {"0.00": {"vector": [0, 0, 0]}, "0.08": {"vector": [0, 0, 0]}, "0.14": {"vector": [0, 0, 0]}, "0.28": {"vector": [0, 0, 0]}, "0.40": {"vector": [0, 0, 0]}}, "position": {"0.00": {"vector": [0, -1.0082926195589579, 0]}, "0.08": {"vector": [0, -1.0082926195589579, 1]}, "0.14": {"vector": [0, -1.6450838123155194, -2]}, "0.28": {"vector": [0, -1.6450838123155194, -2]}, "0.40": {"vector": [0, -1.0082926195589579, 0]}}}}}, "wuxia_fist_3": {"animation_length": 0.58, "bones": {"right_leg": {"rotation": {"0.00": {"vector": [10, 0, 4]}, "0.12": {"vector": [10, 0, 4]}, "0.20": {"vector": [28, 0, 6]}, "0.42": {"vector": [28, 0, 6]}, "0.58": {"vector": [10, 0, 4]}}, "position": {"0.00": {"vector": [0, 0, 0]}, "0.12": {"vector": [0, 0, 0]}, "0.20": {"vector": [0, 0, 0]}, "0.42": {"vector": [0, 0, 0]}, "0.58": {"vector": [0, 0, 0]}}, "bend": {"0.00": {"vector": [-30, 0, 0]}, "0.12": {"vector": [-30, 0, 0]}, "0.20": {"vector": [-20, 0, 0]}, "0.42": {"vector": [-20, 0, 0]}, "0.58": {"vector": [-30, 0, 0]}}}, "left_leg": {"rotation": {"0.00": {"vector": [-30, 0, -3]}, "0.12": {"vector": [-30, 0, -3]}, "0.20": {"vector": [-50, 0, -4]}, "0.42": {"vector": [-50, 0, -4]}, "0.58": {"vector": [-30, 0, -3]}}, "position": {"0.00": {"vector": [0, 0, 0]}, "0.12": {"vector": [0, 0, 0]}, "0.20": {"vector": [0, 0, 0]}, "0.42": {"vector": [0, 0, 0]}, "0.58": {"vector": [0, 0, 0]}}, "bend": {"0.00": {"vector": [-45, 0, 0]}, "0.12": {"vector": [-45, 0, 0]}, "0.20": {"vector": [-70, 0, 0]}, "0.42": {"vector": [-70, 0, 0]}, "0.58": {"vector": [-45, 0, 0]}}}, "torso": {"rotation": {"0.00": {"vector": [0, -12, 0]}, "0.12": {"vector": [0, 0, 0]}, "0.20": {"vector": [0, 0, 0]}, "0.42": {"vector": [0, 0, 0]}, "0.58": {"vector": [0, -12, 0]}}, "position": {"0.00": {"vector": [0, 0, 0]}, "0.12": {"vector": [0, 0, 0]}, "0.20": {"vector": [0, 0, 0]}, "0.42": {"vector": [0, 0, 0]}, "0.58": {"vector": [0, 0, 0]}}, "bend": {"0.00": {"vector": [0, 0, 0]}, "0.12": {"vector": [0, 0, 0]}, "0.20": {"vector": [0, 0, 0]}, "0.42": {"vector": [0, 0, 0]}, "0.58": {"vector": [0, 0, 0]}}}, "head": {"rotation": {"0.00": {"vector": [0, 0, 0]}, "0.12": {"vector": [0, 0, 0]}, "0.20": {"vector": [0, 0, 0]}, "0.42": {"vector": [0, 0, 0]}, "0.58": {"vector": [0, 0, 0]}}, "position": {"0.00": {"vector": [0, 0, 0]}, "0.12": {"vector": [0, 0, 0]}, "0.20": {"vector": [0, 0, 0]}, "0.42": {"vector": [0, 0, 0]}, "0.58": {"vector": [0, 0, 0]}}}, "right_arm": {"rotation": {"0.00": {"vector": [15, 0, 8]}, "0.12": {"vector": [30, 0, 15]}, "0.20": {"vector": [-85, 10, 0]}, "0.42": {"vector": [-85, 10, 0]}, "0.58": {"vector": [15, 0, 8]}}, "position": {"0.00": {"vector": [0, 0, 1]}, "0.12": {"vector": [0, 0, 2]}, "0.20": {"vector": [1, 0, -3]}, "0.42": {"vector": [1, 0, -3]}, "0.58": {"vector": [0, 0, 1]}}, "bend": {"0.00": {"vector": [-85, 0, 0]}, "0.12": {"vector": [-100, 0, 0]}, "0.20": {"vector": [-10, 0, 0]}, "0.42": {"vector": [-10, 0, 0]}, "0.58": {"vector": [-85, 0, 0]}}}, "left_arm": {"rotation": {"0.00": {"vector": [-60, -15, -5]}, "0.12": {"vector": [30, 0, -15]}, "0.20": {"vector": [-85, -10, 0]}, "0.42": {"vector": [-85, -10, 0]}, "0.58": {"vector": [-60, -15, -5]}}, "position": {"0.00": {"vector": [0, 0, -1]}, "0.12": {"vector": [0, 0, 2]}, "0.20": {"vector": [-1, 0, -3]}, "0.42": {"vector": [-1, 0, -3]}, "0.58": {"vector": [0, 0, -1]}}, "bend": {"0.00": {"vector": [-55, 0, 0]}, "0.12": {"vector": [-100, 0, 0]}, "0.20": {"vector": [-10, 0, 0]}, "0.42": {"vector": [-10, 0, 0]}, "0.58": {"vector": [-55, 0, 0]}}}, "body": {"rotation": {"0.00": {"vector": [0, 0, 0]}, "0.12": {"vector": [-4, 0, 0]}, "0.20": {"vector": [10, 0, 0]}, "0.42": {"vector": [10, 0, 0]}, "0.58": {"vector": [0, 0, 0]}}, "position": {"0.00": {"vector": [0, -1.0082926195589579, 0]}, "0.12": {"vector": [0, -1.0082926195589579, 1]}, "0.20": {"vector": [0, -2.505118617165312, -3]}, "0.42": {"vector": [0, -2.505118617165312, -3]}, "0.58": {"vector": [0, -1.0082926195589579, 0]}}}}}};
+const PARTS = {
+  head:[[0,0,0],[-4,-8,-4],[4,0,4],0xe8b796],
+  torso:[[0,0,0],[-4,0,-2],[4,12,2],0x3b6fb6],
+  right_arm:[[-5,2,0],[-3,-2,-2],[1,10,2],0xd9534f],
+  left_arm:[[5,2,0],[-1,-2,-2],[3,10,2],0x5cb85c],
+  right_leg:[[-1.9,12,0],[-2,0,-2],[2,12,2],0x8a4fb0],
+  left_leg:[[1.9,12,0],[-2,0,-2],[2,12,2],0xc9a227]
+};
+const cv = document.getElementById('cv'), stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 500);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x666655, 0.9));
+const sun = new THREE.DirectionalLight(0xffffff, 0.6); sun.position.set(20, 40, 30); scene.add(sun);
+const grid = new THREE.GridHelper(64, 16, 0xc8402b, 0x8a7f72); grid.position.y = 0; scene.add(grid);
+
+// 마크와 같은 변환: 모델 좌표(y 아래+, 정면 -z)를 발바닥 높이로 옮기고 X·Y를 뒤집음 (게임의 scale(-1,-1,1)과 동일)
+const root = new THREE.Group(); root.position.set(0, 24, 0); root.scale.set(-1, -1, 1); scene.add(root);
+const bodyPivot = new THREE.Group(); root.add(bodyPivot);
+const bodyInner = new THREE.Group(); bodyInner.position.set(0, -12, 0); bodyPivot.add(bodyInner);
+function boxMesh(mn, mx, color){
+  const g = new THREE.BoxGeometry(mx[0]-mn[0], mx[1]-mn[1], mx[2]-mn[2]);
+  g.translate((mx[0]+mn[0])/2, (mx[1]+mn[1])/2, (mx[2]+mn[2])/2);
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({color, side:THREE.DoubleSide}));
+  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({color:0x000000, transparent:true, opacity:.35})));
+  return m;
+}
+const nodes = {};
+for (const [name,[pv,mn,mx,col]] of Object.entries(PARTS)) {
+  const part = new THREE.Group(); part.userData.pivot = pv; bodyInner.add(part);
+  if (name.endsWith('_arm') || name.endsWith('_leg')) {
+    const mid = (mn[1]+mx[1])/2, jz = (mn[2]+mx[2])/2;
+    part.add(boxMesh(mn, [mx[0],mid,mx[2]], col));
+    const joint = new THREE.Group(); joint.position.set(0, mid, jz); part.add(joint);
+    joint.add(boxMesh([mn[0],0,mn[2]-jz], [mx[0],mx[1]-mid,mx[2]-jz], col));
+    nodes[name] = {part, joint};
+  } else { part.add(boxMesh(mn, mx, col)); nodes[name] = {part}; }
+}
+function kf(ch){
+  if (!ch) return null;
+  if (Array.isArray(ch)) return [[0, ch]];
+  const out = [];
+  for (const [t,v0] of Object.entries(ch)) {
+    let v = v0;
+    if (v && typeof v === 'object' && !Array.isArray(v)) v = v.vector || v.post || v.pre;
+    if (typeof v === 'number') v = [v,0,0];
+    out.push([parseFloat(t), v.map(Number)]);
+  }
+  return out.sort((a,b)=>a[0]-b[0]);
+}
+function sample(k, t){
+  if (!k || !k.length) return null;
+  if (t <= k[0][0]) return k[0][1];
+  for (let i=0;i<k.length-1;i++){ const [t0,a]=k[i],[t1,b]=k[i+1];
+    if (t>=t0 && t<=t1){ const f=t1===t0?0:(t-t0)/(t1-t0); return a.map((x,j)=>x+(b[j]-x)*f); } }
+  return k[k.length-1][1];
+}
+const R = d => d*Math.PI/180;
+let cur = null, len = 1, t = 0, playing = true, speed = 0.25, loop = true;
+function load(name){
+  const a = ANIMS[name]; if (!a) return;
+  const bones = {};
+  for (const [b,ch] of Object.entries(a.bones||{})) bones[b] = {r:kf(ch.rotation), p:kf(ch.position), b:kf(ch.bend)};
+  cur = {name, bones}; len = Number(a.animation_length)||1; t = 0;
+  document.querySelectorAll('#anims button').forEach(x=>x.classList.toggle('on', x.dataset.a===name));
+}
+function apply(time){
+  const B = cur ? cur.bones : {};
+  const body = B.body || {};
+  const br = sample(body.r,time)||[0,0,0], bp = sample(body.p,time)||[0,0,0];
+  // body: 골반(모델 y=12)을 축으로 전신 회전 + 이동 (Player Animation Library 해석)
+  bodyPivot.position.set(bp[0], 12 - bp[1], bp[2]);
+  bodyPivot.setRotationFromEuler(new THREE.Euler(R(br[0]), R(br[1]), R(br[2]), 'ZYX'));
+  for (const [name,n] of Object.entries(nodes)) {
+    const b = B[name] || {}; const pv = n.part.userData.pivot;
+    const r = sample(b.r,time)||[0,0,0], p = sample(b.p,time)||[0,0,0];
+    n.part.position.set(pv[0]+p[0], pv[1]-p[1], pv[2]+p[2]);
+    n.part.setRotationFromEuler(new THREE.Euler(R(r[0]), R(r[1]), R(r[2]), 'ZYX'));
+    if (n.joint) {
+      const bd = (sample(b.b,time)||[0])[0];
+      n.joint.rotation.set(R(name.endsWith('_leg') ? -bd : bd), 0, 0);
+    }
+  }
+}
+// 카메라 궤도
+let yaw = Math.PI - 0.7, pitch = 0.2, dist = 95;
+const target = new THREE.Vector3(0, 14, 0);
+function placeCam(){ camera.position.set(target.x + dist*Math.sin(yaw)*Math.cos(pitch), target.y + dist*Math.sin(pitch), target.z + dist*Math.cos(yaw)*Math.cos(pitch)); camera.lookAt(target); }
+const VIEWS = {front:[Math.PI,0.1], side:[-Math.PI/2,0.1], back:[0,0.1], top:[Math.PI,1.45]};
+document.querySelectorAll('.views button').forEach(b=>b.addEventListener('click',()=>{[yaw,pitch]=VIEWS[b.dataset.v];}));
+const ptrs = new Map(); let pinch0 = 0, dist0 = dist;
+stage.addEventListener('pointerdown', e=>{ if(e.target.closest('button')) return; stage.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,[e.clientX,e.clientY]); if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);dist0=dist;} });
+stage.addEventListener('pointermove', e=>{ if(!ptrs.has(e.pointerId)) return; const [px,py]=ptrs.get(e.pointerId);
+  if (ptrs.size===1){ yaw -= (e.clientX-px)*0.01; pitch = Math.max(-0.2, Math.min(1.5, pitch + (e.clientY-py)*0.01)); }
+  ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if (ptrs.size===2){ const [a,b]=[...ptrs.values()]; const d=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch0) dist = Math.max(35, Math.min(200, dist0*pinch0/d)); } });
+const up = e=>{ ptrs.delete(e.pointerId); pinch0=0; };
+stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+stage.addEventListener('wheel', e=>{ e.preventDefault(); dist = Math.max(35, Math.min(200, dist*(1+e.deltaY*0.001))); }, {passive:false});
+// 조작
+const playBtn = document.getElementById('play'), scrub = document.getElementById('scrub'), timeEl = document.getElementById('time'), hud = document.getElementById('hud');
+playBtn.addEventListener('click', ()=>{ playing=!playing; playBtn.textContent = playing?'일시정지':'재생'; playBtn.classList.toggle('on', playing); });
+scrub.addEventListener('input', ()=>{ t = len*scrub.value/1000; playing=false; playBtn.textContent='재생'; playBtn.classList.remove('on'); });
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{ speed=+b.dataset.s; document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b)); }));
+document.getElementById('loop').addEventListener('click', e=>{ loop=!loop; e.currentTarget.classList.toggle('on',loop); });
+function listAnims(){ document.getElementById('anims').innerHTML = Object.keys(ANIMS).map(n=>'<button data-a="'+n.replace(/[&<>"']/g,'')+'">'+n.replace(/[&<>"']/g,'')+'</button>').join('');
+  document.querySelectorAll('#anims button').forEach(b=>b.addEventListener('click',()=>load(b.dataset.a))); }
+document.getElementById('file').addEventListener('change', async e=>{ const f=e.target.files[0]; if(!f) return;
+  try{ const d=JSON.parse(await f.text()); Object.assign(ANIMS, d.animations||{}); listAnims(); load(Object.keys(d.animations||{})[0]); }catch(err){ hud.textContent='읽을 수 없는 파일이에요'; } });
+function resize(){ const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage);
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.1,(now-last)/1000); last = now;
+  if (playing && cur){ t += dt*speed; if (t>len){ t = loop ? 0 : len; if(!loop){playing=false;playBtn.textContent='재생';playBtn.classList.remove('on');} } }
+  apply(t); placeCam(); renderer.render(scene,camera);
+  scrub.value = Math.round(1000*t/len); timeEl.textContent = t.toFixed(2)+'초 / '+len.toFixed(2)+'초';
+  hud.textContent = cur ? cur.name : '';
+  requestAnimationFrame(frame);
+}
+listAnims(); load(Object.keys(ANIMS)[0]); resize(); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
