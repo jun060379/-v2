@@ -15,6 +15,12 @@
 		"main": ["com.jun060379.abilitysurvival.AbilitySurvival"],
 		"client": ["com.jun060379.abilitysurvival.client.AbilitySurvivalClient"]
 	},
+	"mixins": [
+		{
+			"config": "abilitysurvival.client.mixins.json",
+			"environment": "client"
+		}
+	],
 	"depends": {
 		"fabricloader": ">=0.20.1",
 		"minecraft": "~26.1.2",

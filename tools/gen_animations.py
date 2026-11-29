@@ -36,38 +36,23 @@ def anim(name, frames, end, stop, desc=""):
         json.dump(data, f, indent=1)
 
 
-# 내려찍기: 0~7틱 두 팔 머리 위로 들며 뒤로 젖힘 → 10틱 내려찍기(판정) → 15틱까지 유지
-windup = {"rightArm": {"pitch": -3.6, "roll": 0.1}, "leftArm": {"pitch": -3.4, "roll": -0.1},
-          "torso": {"pitch": 0.35}, "rightLeg": {"pitch": 0.15}, "leftLeg": {"pitch": -0.15}}
-strike = {"rightArm": {"pitch": -1.1, "roll": 0.0}, "leftArm": {"pitch": -1.0, "roll": 0.0},
-          "torso": {"pitch": -0.8}, "rightLeg": {"pitch": 0.35}, "leftLeg": {"pitch": -0.7}}
-anim("slam", [(0, "LINEAR", {}), (7, "EASEOUTQUAD", windup), (10, "EASEINQUAD", strike), (15, "LINEAR", strike)],
-     end=15, stop=22, desc="내려찍기")
+# ===== 평타 콤보 (테스트용) =====
+# 1타: 오른쪽 → 왼쪽 가로 베기
+r = lambda yaw, tyaw: {"rightArm": {"pitch": -1.55, "yaw": yaw, "roll": 0.0}, "torso": {"yaw": tyaw},
+                       "leftArm": {"pitch": -0.3}}
+anim("basic_1", [(0, "LINEAR", r(-0.9, -0.35)), (3, "EASEINQUAD", r(0.95, 0.4)), (6, "EASEOUTQUAD", r(1.0, 0.4))],
+     end=6, stop=11, desc="평타 1타")
 
-# 돌진 베기: 칼을 왼쪽으로 당겼다가(0~2) 오른쪽으로 크게 휘두름(5)
-draw = {"rightArm": {"pitch": -1.4, "yaw": 1.1, "roll": 0.0}, "torso": {"pitch": -0.35, "yaw": 0.5},
-        "leftArm": {"pitch": -0.6}, "rightLeg": {"pitch": 0.4}, "leftLeg": {"pitch": -0.5}}
-slash = {"rightArm": {"pitch": -1.5, "yaw": -1.1, "roll": 0.2}, "torso": {"pitch": -0.35, "yaw": -0.6},
-         "leftArm": {"pitch": -0.3}, "rightLeg": {"pitch": 0.4}, "leftLeg": {"pitch": -0.5}}
-anim("dash_slash", [(0, "LINEAR", {}), (2, "EASEOUTQUAD", draw), (5, "EASEINQUAD", slash), (10, "LINEAR", slash)],
-     end=10, stop=16, desc="돌진 베기")
+# 2타: 왼쪽 → 오른쪽 되베기
+anim("basic_2", [(0, "LINEAR", r(0.95, 0.4)), (3, "EASEINQUAD", r(-1.0, -0.45)), (6, "EASEOUTQUAD", r(-1.05, -0.45))],
+     end=6, stop=11, desc="평타 2타")
 
-# 회전베기: 팔을 옆으로 벌리고 몸통을 좌우로 크게 비틀기 3번 (0, 6, 12틱 판정)
-spread = lambda y: {"rightArm": {"pitch": -1.5, "roll": 1.3}, "leftArm": {"pitch": -1.5, "roll": -1.3},
-                    "torso": {"yaw": y, "pitch": -0.15}}
-anim("whirlwind", [(0, "LINEAR", spread(0.0)), (3, "EASEINOUTQUAD", spread(-1.3)), (6, "EASEINOUTQUAD", spread(1.3)),
-                   (9, "EASEINOUTQUAD", spread(-1.3)), (12, "EASEINOUTQUAD", spread(1.3)), (15, "EASEINOUTQUAD", spread(0.0))],
-     end=15, stop=21, desc="회전베기")
-
-# 도약: 웅크렸다(0~2) 두 팔 들고 다리 접고 공중(3~15) → 착지하며 내리찍기(18)
-crouch = {"torso": {"pitch": -0.4}, "rightLeg": {"pitch": -0.5}, "leftLeg": {"pitch": -0.5},
-          "rightArm": {"pitch": 0.4}, "leftArm": {"pitch": 0.4}}
-air = {"torso": {"pitch": 0.2}, "rightLeg": {"pitch": -0.9}, "leftLeg": {"pitch": -0.6},
-       "rightArm": {"pitch": -2.9}, "leftArm": {"pitch": -2.7}}
-land = {"torso": {"pitch": -0.75}, "rightLeg": {"pitch": 0.3}, "leftLeg": {"pitch": -0.8},
-        "rightArm": {"pitch": -0.9}, "leftArm": {"pitch": -0.8}}
-anim("leap", [(0, "EASEOUTQUAD", crouch), (3, "EASEOUTQUAD", air), (15, "LINEAR", air), (18, "EASEINQUAD", land),
-              (22, "LINEAR", land)],
-     end=22, stop=28, desc="도약")
+# 3타: 머리 위에서 내려찍기 (마무리라 조금 더 길고 무겁게)
+up = {"rightArm": {"pitch": -3.2, "yaw": 0.0}, "torso": {"pitch": 0.25, "yaw": 0.0},
+      "leftArm": {"pitch": -0.4}, "rightLeg": {"pitch": 0.0}, "leftLeg": {"pitch": 0.0}}
+down = {"rightArm": {"pitch": -0.85, "yaw": 0.0}, "torso": {"pitch": -0.45, "yaw": 0.0},
+        "leftArm": {"pitch": -0.2}, "rightLeg": {"pitch": 0.25}, "leftLeg": {"pitch": -0.4}}
+anim("basic_3", [(0, "LINEAR", {}), (3, "EASEOUTQUAD", up), (6, "EASEINQUAD", down), (9, "LINEAR", down)],
+     end=9, stop=14, desc="평타 3타")
 
 print("done")
