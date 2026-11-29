@@ -1,0 +1,112 @@
+"""무협 맨손 평타 3연타 (Blockbench 형식, 각도=도, 시간=초, 위치=픽셀).
+
+레퍼런스: 팔극권·영춘권식 직권과 쌍장.
+- 자세를 낮게(몸 전체 아래로), 상체는 숙이지 않고 비틀기만 (몸통은 목 기준으로 돌기 때문에 숙이면 다리와 떨어짐)
+- 숙임이 필요하면 body(골반 기준 전신)로 숙인다
+- 치는 손은 곧게 뻗고, 반대 손은 허리로 당긴다 (拉手)
+- 준비 → 끊어 치기 → 자세 유지 → 복귀
+굽힘(bend, 도): Bendable Cuboids 필요. 음수가 정방향(무릎 뒤로, 팔꿈치 앞으로) — 게임에서 확인함. 미리보기에는 안 그려짐
+좌표 방향 (미리보기로 확인함): 팔 X -90 = 정면 수평, 다리 X 음수 = 앞, body X 양수 = 앞으로 숙임, body 위치 Y 음수 = 낮아짐
+"""
+import json
+import os
+import sys
+
+OUT = os.path.join(os.path.dirname(__file__), "..", "src/main/resources/assets/abilitysurvival/player_animations/wuxia_fist.json")
+BONES = ["body", "torso", "head", "right_arm", "left_arm", "right_leg", "left_leg"]
+
+
+def build(frames, length):
+    """frames: [(시간, {뼈: {"rot": [x,y,z], "pos": [x,y,z]}})] — 빠진 값은 이전 프레임 값 유지"""
+    bones = {}
+    state = {b: {"rot": [0, 0, 0], "pos": [0, 0, 0], "bend": 0} for b in BONES}
+    for t, pose in frames:
+        for b in BONES:
+            if b in pose:
+                for k in ("rot", "pos", "bend"):
+                    if k in pose[b]:
+                        state[b][k] = pose[b][k]
+            ch = bones.setdefault(b, {"rotation": {}, "position": {}, "bend": {}})
+            ch["rotation"][f"{t:.2f}"] = {"vector": state[b]["rot"]}
+            ch["position"][f"{t:.2f}"] = {"vector": state[b]["pos"]}
+            if b != "body" and b != "head":
+                ch["bend"][f"{t:.2f}"] = {"vector": [state[b]["bend"], 0, 0]}
+    for ch in bones.values():
+        if not ch["bend"]:
+            del ch["bend"]
+    return {"animation_length": length, "bones": bones}
+
+
+READY = {
+    "body": {"pos": [0, -0.8, 0], "rot": [0, 0, 0]},
+    "torso": {"rot": [0, -12, 0]},
+    "head": {"rot": [0, 0, 0]},
+    "right_arm": {"rot": [15, 0, 8], "pos": [0, 0, 1], "bend": -85},
+    "left_arm": {"rot": [-60, -15, -5], "pos": [0, 0, -1], "bend": -55},
+    "right_leg": {"rot": [14, 0, 4], "bend": -15},
+    "left_leg": {"rot": [-18, 0, -3], "bend": -25},
+}
+
+
+def mirror(pose):
+    """좌우 반전 (오른쪽↔왼쪽, Y·Z 회전과 X 위치 부호 반전)"""
+    out = {}
+    for b, v in pose.items():
+        nb = b.replace("right", "@").replace("left", "right").replace("@", "left")
+        nv = {}
+        if "rot" in v:
+            x, y, z = v["rot"]
+            nv["rot"] = [x, -y, -z]
+        if "pos" in v:
+            x, y, z = v["pos"]
+            nv["pos"] = [-x, y, z]
+        if "bend" in v:
+            nv["bend"] = v["bend"]
+        out[nb] = nv
+    return out
+
+
+# 1타: 오른손 직권
+fist1 = [
+    (0.00, READY),
+    (0.08, {"torso": {"rot": [0, -28, 0]}, "right_arm": {"rot": [28, 0, 8], "pos": [0, 0, 2]},
+            "body": {"pos": [0, -1, 1]}}),
+    (0.14, {"torso": {"rot": [0, 22, 0]},
+            "right_arm": {"rot": [-90, 6, 0], "pos": [0, 0, -3], "bend": 0},
+            "left_arm": {"rot": [22, 0, -10], "pos": [0, 0, 2], "bend": -100},
+            "body": {"pos": [0, -1.5, -2]},
+            "right_leg": {"rot": [24, 0, 4], "bend": -10}, "left_leg": {"rot": [-30, 0, -3], "bend": -40}}),
+    (0.28, {}),
+    (0.40, READY),
+]
+
+# 2타: 왼손 직권 (1타 좌우 반전)
+fist2 = [(t, mirror(p)) for t, p in fist1]
+
+# 3타: 쌍장 (두 손바닥으로 밀기) — 더 낮게, 더 오래 버팀
+fist3 = [
+    (0.00, READY),
+    (0.12, {"torso": {"rot": [0, 0, 0]},
+            "right_arm": {"rot": [30, 0, 15], "pos": [0, 0, 2], "bend": -100},
+            "left_arm": {"rot": [30, 0, -15], "pos": [0, 0, 2], "bend": -100},
+            "body": {"pos": [0, -1, 1], "rot": [-4, 0, 0]}}),
+    (0.20, {"right_arm": {"rot": [-85, 10, 0], "pos": [1, 0, -3], "bend": -10},
+            "left_arm": {"rot": [-85, -10, 0], "pos": [-1, 0, -3], "bend": -10},
+            "body": {"pos": [0, -2, -3], "rot": [10, 0, 0]},
+            "right_leg": {"rot": [30, 0, 6], "bend": -15}, "left_leg": {"rot": [-38, 0, -4], "bend": -50}}),
+    (0.42, {}),
+    (0.58, READY),
+]
+
+data = {
+    "format_version": "1.8.0",
+    "animations": {
+        "wuxia_fist_1": build(fist1, 0.40),
+        "wuxia_fist_2": build(fist2, 0.40),
+        "wuxia_fist_3": build(fist3, 0.58),
+    },
+}
+path = sys.argv[1] if len(sys.argv) > 1 else OUT
+os.makedirs(os.path.dirname(path), exist_ok=True)
+json.dump(data, open(path, "w"), indent=1)
+print(path)
