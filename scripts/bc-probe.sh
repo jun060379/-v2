@@ -21,8 +21,8 @@ curl -sL -o "$W/cfr.jar" https://repo1.maven.org/maven2/org/benf/cfr/0.152/cfr-0
 ls -la "$W/cfr.jar" | emit cfr
 mkdir -p "$W/cls" && (cd "$W/cls" && unzip -q -o "$BC")
 n=0
-for c in impl/compatibility/PlayerBendHelper impl/BendUtil mixin/playeranim/PlayerModelMixin_playerAnim impl/BendableCuboid; do
-  javap -c -p -cp "$W/cls" "com.zigythebird.bendable_cuboids.${c//\//.}" 2>&1 | grep -vE '^\s*(Code:|[0-9]+: (aload|iload|fload|dload|astore|fstore|istore|dup|pop|return|areturn|freturn)\b)' | sed -E 's/^ +/ /; s/ +\/\/ / ; /' > "$W/t"
+for c in mixin/playeranim/EntityModelSetMixin_playerAnim mixin/CubeDefinitionMixin api/ICubeDefinition; do
+  javap -c -p -cp "$W/cls" "com.zigythebird.bendable_cuboids.${c//\//.}" 2>&1 | grep -vE '^\s*(Code:|[0-9]+: (aload|iload|fload|dload|astore|fstore|istore|dup|pop|fload|iload_0|return|areturn|freturn)\b)' | sed -E 's/^ +/ /; s/ +\/\/ / ; /' > "$W/t"
   rm -f "$W"/part_*; split -b 3600 "$W/t" "$W/part_"
   for p in "$W"/part_*; do n=$((n+1)); [[ $n -le 12 ]] && emit "${c##*/} $n" < "$p"; done
 done
