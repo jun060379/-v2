@@ -22,7 +22,7 @@ ls -la "$W/cfr.jar" | emit cfr
 mkdir -p "$W/cls" && (cd "$W/cls" && unzip -q -o "$BC")
 n=0
 for c in impl/compatibility/PlayerBendHelper impl/BendUtil mixin/playeranim/PlayerModelMixin_playerAnim impl/BendableCuboid; do
-  java -jar "$W/cfr.jar" "$W/cls/com/zigythebird/bendable_cuboids/$c.class" 2>&1 | sed -E '/^import |^ *\/\*|^ *\*|^ *$|^package /d' > "$W/t"
+  javap -c -p -cp "$W/cls" "com.zigythebird.bendable_cuboids.${c//\//.}" 2>&1 | grep -vE '^\s*(Code:|[0-9]+: (aload|iload|fload|dload|astore|fstore|istore|dup|pop|return|areturn|freturn)\b)' | sed -E 's/^ +/ /; s/ +\/\/ / ; /' > "$W/t"
   rm -f "$W"/part_*; split -b 3600 "$W/t" "$W/part_"
-  for p in "$W"/part_*; do n=$((n+1)); [[ $n -le 9 ]] && emit "${c##*/} $n" < "$p"; done
+  for p in "$W"/part_*; do n=$((n+1)); [[ $n -le 12 ]] && emit "${c##*/} $n" < "$p"; done
 done
