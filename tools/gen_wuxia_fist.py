@@ -5,8 +5,10 @@
 - 숙임이 필요하면 body(골반 기준 전신)로 숙인다
 - 치는 손은 곧게 뻗고, 반대 손은 허리로 당긴다 (拉手)
 - 준비 → 끊어 치기 → 자세 유지 → 복귀
-굽힘(bend, 도): Bendable Cuboids 필요. 음수가 정방향(무릎 뒤로, 팔꿈치 앞으로) — 게임에서 확인함. 미리보기에는 안 그려짐
-좌표 방향 (미리보기로 확인함): 팔 X -90 = 정면 수평, 다리 X 음수 = 앞, body X 양수 = 앞으로 숙임, body 위치 Y 음수 = 낮아짐
+굽힘(bend, 도): Bendable Cuboids 필요. 팔·다리 모두 같은 규칙 — 양수는 아래쪽이 뒤로, 음수는 앞으로 접힘
+  (BC 코드 확인: 팔다리 모두 같은 방향 설정, rotateX(굽힘)). 그래서 무릎은 양수, 팔꿈치는 음수
+좌표 방향 (미리보기로 확인함): 팔 X -90 = 정면 수평, 다리 X 음수 = 앞, body X 양수 = 앞으로 숙임, body 위치 Y 음수 = 낮아짐 (PAL 코드 확인)
+body 위치 Z는 쓰지 않음: 발까지 통째로 밀려서 발이 미끄러져 보임
 """
 import json
 import math
@@ -37,7 +39,7 @@ def build(frames, length):
             if b == "body":
                 # 발 붙이기: 무릎을 굽히거나 다리를 벌리면 다리 높이가 줄어드니, 그만큼 몸 전체를 내려 바닥에 발을 붙인다
                 h = max(leg_height(state[l]["rot"][0], state[l]["bend"]) for l in ("right_leg", "left_leg"))
-                state["body"]["pos"] = [state["body"]["pos"][0], -(12 - h), state["body"]["pos"][2]]
+                state["body"]["pos"] = [state["body"]["pos"][0], -(12 - h), 0]
             ch = bones.setdefault(b, {"rotation": {}, "position": {}, "bend": {}})
             ch["rotation"][f"{t:.2f}"] = {"vector": state[b]["rot"]}
             ch["position"][f"{t:.2f}"] = {"vector": state[b]["pos"]}
@@ -55,8 +57,8 @@ READY = {
     "head": {"rot": [0, 0, 0]},
     "right_arm": {"rot": [15, 0, 8], "pos": [0, 0, 1], "bend": -85},
     "left_arm": {"rot": [-60, -15, -5], "pos": [0, 0, -1], "bend": -55},
-    "right_leg": {"rot": [10, 0, 4], "bend": -30},
-    "left_leg": {"rot": [-30, 0, -3], "bend": -45},
+    "right_leg": {"rot": [10, 0, 4], "bend": 30},
+    "left_leg": {"rot": [-30, 0, -3], "bend": 45},
 }
 
 
@@ -87,7 +89,7 @@ fist1 = [
             "right_arm": {"rot": [-90, 6, 0], "pos": [0, 0, -3], "bend": 0},
             "left_arm": {"rot": [22, 0, -10], "pos": [0, 0, 2], "bend": -100},
             "body": {"pos": [0, -1.5, -2]},
-            "right_leg": {"rot": [22, 0, 4], "bend": -15}, "left_leg": {"rot": [-42, 0, -3], "bend": -55}}),
+            "right_leg": {"rot": [22, 0, 4], "bend": 15}, "left_leg": {"rot": [-42, 0, -3], "bend": 55}}),
     (0.28, {}),
     (0.40, READY),
 ]
@@ -105,7 +107,7 @@ fist3 = [
     (0.20, {"right_arm": {"rot": [-85, 10, 0], "pos": [1, 0, -3], "bend": -10},
             "left_arm": {"rot": [-85, -10, 0], "pos": [-1, 0, -3], "bend": -10},
             "body": {"pos": [0, -2, -3], "rot": [10, 0, 0]},
-            "right_leg": {"rot": [28, 0, 6], "bend": -20}, "left_leg": {"rot": [-50, 0, -4], "bend": -70}}),
+            "right_leg": {"rot": [28, 0, 6], "bend": 20}, "left_leg": {"rot": [-50, 0, -4], "bend": 70}}),
     (0.42, {}),
     (0.58, READY),
 ]

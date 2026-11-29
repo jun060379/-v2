@@ -113,9 +113,9 @@ def draw(ax, pose, elev, azim, title):
         pieces = []
         if name.endswith("_arm") or name.endswith("_leg"):
             # 관절: 팔다리를 위·아래 반으로 나눠 아래쪽을 가운데에서 굽힘 (Bendable Cuboids 근사)
-            # 굽힘 값은 음수가 정방향: 다리는 종아리가 뒤로, 팔은 아래팔이 앞으로
+            # 굽힘: 팔다리 같은 규칙 (Bendable Cuboids) — 양수는 아래쪽이 뒤로, 음수는 앞으로
             mid = (mn[1] + mx[1]) / 2
-            ang = -bend if name.endswith("_leg") else bend
+            ang = bend
             upper = box_faces(mn, (mx[0], mid, mx[2]))
             lv, li = box_faces((mn[0], mid, mn[2]), mx)
             jr = rot_matrix(ang, 0, 0)

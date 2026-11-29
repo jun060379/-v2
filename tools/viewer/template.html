@@ -135,7 +135,7 @@ function apply(time){
     n.part.setRotationFromEuler(new THREE.Euler(R(r[0]), R(r[1]), R(r[2]), 'ZYX'));
     if (n.joint) {
       const bd = (sample(b.b,time)||[0])[0];
-      n.joint.rotation.set(R(name.endsWith('_leg') ? -bd : bd), 0, 0);
+      n.joint.rotation.set(R(bd), 0, 0);
     }
   }
 }
