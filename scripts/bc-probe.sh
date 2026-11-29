@@ -10,6 +10,11 @@ done > "$W/jars.txt"
 find "$W/nested" -name '*.jar' >> "$W/jars.txt" 2>/dev/null
 cat "$W/jars.txt" | emit jars
 BC=$(grep -iE 'bend' "$W/jars.txt" | head -1)
+if [[ -z "$BC" ]]; then
+  URL=$(curl -s 'https://api.modrinth.com/v2/project/bendable-cuboids/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%2226.1.2%22%5D' | python3 -c "import json,sys;v=json.load(sys.stdin);print(v[0]['files'][0]['url'] if v else '')")
+  echo "$URL" | emit url
+  curl -sL -o "$W/bc.jar" "$URL" && BC="$W/bc.jar"
+fi
 [[ -n "$BC" ]] || exit 0
 unzip -l "$BC" | awk '{print $4}' | grep '\.class$' | head -60 | emit classes
 curl -sL -o "$W/cfr.jar" https://repo1.maven.org/maven2/org/benf/cfr/0.152/cfr-0.152.jar
