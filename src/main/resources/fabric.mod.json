@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "abilitysurvival",
+	"version": "${version}",
+	"name": "Ability Survival",
+	"description": "능력자 서바이벌 + 이터널 리턴풍 스킬·스탯·고유 제작 모드 (개인 프로젝트)",
+	"authors": ["jun060379"],
+	"contact": {
+		"sources": "https://github.com/jun060379/-v2"
+	},
+	"license": "All-Rights-Reserved",
+	"icon": "assets/abilitysurvival/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.jun060379.abilitysurvival.AbilitySurvival"],
+		"client": ["com.jun060379.abilitysurvival.client.AbilitySurvivalClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.1.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
