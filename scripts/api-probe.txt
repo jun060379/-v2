@@ -1,4 +1,2 @@
-net.minecraft.client.Minecraft debug
-net.minecraft.client.gui.components.DebugScreenOverlay
-list:net/minecraft/client/gui/components/debug/
-net.minecraft.client.Options debug|perspective|camera
+net.minecraft.client.Options keyDebug|keyTogglePerspective|keyHideGui|keyScreenshot|keyFullscreen
+net.minecraft.client.gui.components.debug.DebugScreenEntryList public
