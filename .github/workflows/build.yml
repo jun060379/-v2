@@ -34,6 +34,29 @@ jobs:
           # 컴파일 에러를 공개 annotation으로 남김 (로그 없이도 원인 확인용)
           grep -E "error:|FAILURE|What went wrong" -A3 build.log | head -c 60000 > errors.txt || true
           python3 -c "import sys;t=open('errors.txt').read().replace('%','%25').replace('\r','').replace('\n','%0A');print('::error title=build log::'+t)"
+      - name: server smoke test
+        if: success()
+        run: |
+          mkdir -p run && echo "eula=true" > run/eula.txt
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\n' > run/server.properties
+          setsid ./gradlew runServer --console=plain > server.log 2>&1 &
+          PID=$!
+          for i in $(seq 1 120); do
+            sleep 3
+            if grep -qE "Done \\(|Exception|Caused by" server.log run/logs/latest.log 2>/dev/null; then break; fi
+            kill -0 $PID 2>/dev/null || break
+          done
+          sleep 5
+          kill -- -$PID 2>/dev/null || true
+          pkill -f net.fabricmc || true
+          cat run/logs/latest.log >> server.log 2>/dev/null || true; L=server.log
+          if grep -qE "Exception|Error|Caused by" "$L"; then
+            grep -nE "Exception|Error|Caused by|at com.jun060379|at net.fabricmc" "$L" | head -40 > smoke.txt
+            python3 -c "t=open('smoke.txt').read()[:3800].replace('%','%25').replace('\r','').replace('\n','%0A');print('::error title=server smoke::'+t)"
+          else
+            grep -E "Ability Survival|데이터 로드|Done \\(" "$L" | head -5 > smoke.txt || true
+            python3 -c "t=open('smoke.txt').read()[:3800].replace('%','%25').replace('\n','%0A');print('::notice title=server smoke ok::'+t)"
+          fi
       - name: api probe
         if: always()
         run: bash scripts/api-probe.sh || true
