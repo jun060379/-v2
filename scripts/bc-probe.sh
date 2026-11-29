@@ -18,11 +18,11 @@ fi
 [[ -n "$BC" ]] || exit 0
 unzip -l "$BC" | awk '{print $4}' | grep '\.class$' | head -60 | emit classes
 curl -sL -o "$W/cfr.jar" https://repo1.maven.org/maven2/org/benf/cfr/0.152/cfr-0.152.jar
-java -jar "$W/cfr.jar" "$BC" --outputdir "$W/src" >/dev/null 2>&1
-# 굽힘 계산이 있는 파일만 (sin/cos/Quaternion/rotate 포함), 주석·import 제거
+ls -la "$W/cfr.jar" | emit cfr
+mkdir -p "$W/cls" && (cd "$W/cls" && unzip -q -o "$BC")
 n=0
-for f in $(grep -rlE 'Math\.(sin|cos)|rotate|Quaternion|Matrix' "$W/src" | head -8); do
-  sed -E '/^import |^ *\/\*|^ *\*|^ *$/d' "$f" > "$W/t"
-  split -b 3600 "$W/t" "$W/part_"
-  for p in "$W"/part_*; do n=$((n+1)); [[ $n -le 9 ]] && emit "$(basename "$f") $n" < "$p"; rm "$p"; done
+for c in impl/compatibility/PlayerBendHelper impl/BendUtil mixin/playeranim/PlayerModelMixin_playerAnim impl/BendableCuboid; do
+  java -jar "$W/cfr.jar" "$W/cls/com/zigythebird/bendable_cuboids/$c.class" 2>&1 | sed -E '/^import |^ *\/\*|^ *\*|^ *$|^package /d' > "$W/t"
+  rm -f "$W"/part_*; split -b 3600 "$W/t" "$W/part_"
+  for p in "$W"/part_*; do n=$((n+1)); [[ $n -le 9 ]] && emit "${c##*/} $n" < "$p"; done
 done
