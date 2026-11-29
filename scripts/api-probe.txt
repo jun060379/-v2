@@ -1,2 +1,6 @@
-net.minecraft.client.Options keyDebug|keyTogglePerspective|keyHideGui|keyScreenshot|keyFullscreen
-net.minecraft.client.gui.components.debug.DebugScreenEntryList public
+net.minecraft.server.packs.resources.SimplePreparableReloadListener prepare|apply
+net.minecraft.server.packs.resources.ResourceManager listResources
+net.minecraft.server.level.ServerPlayer Message
+net.minecraft.world.entity.LivingEntity knockback|hurtServer
+net.minecraft.server.level.ServerLevel sendParticles|playSound
+net.minecraft.world.entity.Entity hurtMarked|getLookAngle|setDeltaMovement

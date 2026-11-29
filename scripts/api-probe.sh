@@ -9,19 +9,16 @@ for j in $(find ~/.gradle .gradle -name '*.jar' 2>/dev/null | grep -i minecraft 
 	if unzip -l "$j" 2>/dev/null | grep -q 'net/minecraft/client/Minecraft.class'; then JAR="$j"; break; fi
 done
 [[ -n "$JAR" ]] || { echo "::warning title=api probe::minecraft jar not found"; exit 0; }
-OUT="jar: $JAR"$'\n'
+emit() { python3 -c "import sys;t=sys.stdin.read()[:3800].replace('%','%25').replace('\r','').replace('\n','%0A');print('::notice title=api probe '+sys.argv[1]+'::'+t)" "$1"; }
 while read -r cls pat; do
 	[[ -z "$cls" || "$cls" == \#* ]] && continue
 	if [[ "$cls" == list:* ]]; then
-		OUT+="== classes under ${cls#list:}"$'\n'
-		OUT+="$(unzip -l "$JAR" | awk '{print $4}' | grep "^${cls#list:}" | grep -v '\$' | head -80)"$'\n'
+		unzip -l "$JAR" | awk '{print $4}' | grep "^${cls#list:}" | grep -v '\$' | head -80 | emit "list"
 		continue
 	fi
-	OUT+="== $cls"$'\n'
 	if [[ -n "${pat:-}" ]]; then
-		OUT+="$(javap -cp "$JAR" -p "$cls" 2>&1 | grep -iE "$pat" | head -60)"$'\n'
+		javap -cp "$JAR" -p "$cls" 2>&1 | grep -iE "$pat" | head -40 | emit "${cls##*.}"
 	else
-		OUT+="$(javap -cp "$JAR" -p "$cls" 2>&1 | head -80)"$'\n'
+		javap -cp "$JAR" -p "$cls" 2>&1 | head -60 | emit "${cls##*.}"
 	fi
 done < "$LIST"
-python3 -c "import sys;t=sys.stdin.read()[:60000].replace('%','%25').replace('\r','').replace('\n','%0A');print('::notice title=api probe::'+t)" <<< "$OUT"

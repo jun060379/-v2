@@ -1,18 +1,13 @@
 package com.jun060379.abilitysurvival.core;
 
+import java.util.List;
+import net.minecraft.resources.Identifier;
+
 /**
- * 스킬 정의. 나중에 data/abilitysurvival/skills/*.json 에서 읽어 온다.
- * 실제 효과(effect)는 이름으로 엔진의 실행기와 연결한다.
+ * 스킬 정의. data/<ns>/abilitysurvival/skills/<이름>.json 에서 읽는다. (/reload 로 다시 읽힘)
  *
- * @param slot Q, W, E, R, WEAPON, PASSIVE
+ * @param timeline tick 순으로 정렬된 동작 목록
+ * @param duration 시전 전체 길이(틱). 마지막 동작 이후 이만큼 지나면 시전 종료
  */
-public record SkillDef(
-		String id,
-		String name,
-		String slot,
-		int cooldownTicks,
-		int manaCost,
-		String effect,
-		String animation
-) {
+public record SkillDef(Identifier id, String name, int cooldownTicks, int duration, List<SkillAction> timeline) {
 }

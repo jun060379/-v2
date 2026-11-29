@@ -1,0 +1,10 @@
+{
+	"name": "테스트 검사",
+	"stats": { "max_health": 20, "attack_damage": 2 },
+	"skills": [
+		"abilitysurvival:slam",
+		"abilitysurvival:dash_slash",
+		"abilitysurvival:whirlwind",
+		"abilitysurvival:leap"
+	]
+}

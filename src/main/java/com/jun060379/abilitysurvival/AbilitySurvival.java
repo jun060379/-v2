@@ -1,7 +1,16 @@
 package com.jun060379.abilitysurvival;
 
+import com.jun060379.abilitysurvival.command.ModCommands;
+import com.jun060379.abilitysurvival.data.ModDataLoader;
+import com.jun060379.abilitysurvival.net.UseSkillPayload;
+import com.jun060379.abilitysurvival.skill.SkillEngine;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -12,6 +21,13 @@ public class AbilitySurvival implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		PayloadTypeRegistry.serverboundPlay().register(UseSkillPayload.TYPE, UseSkillPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(UseSkillPayload.TYPE,
+				(payload, context) -> SkillEngine.requestUse(context.player(), payload.slot()));
+
+		ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(id("data"), new ModDataLoader());
+		ServerTickEvents.END_SERVER_TICK.register(SkillEngine::tick);
+		ModCommands.register();
 		LOGGER.info("Ability Survival 로드됨");
 	}
 

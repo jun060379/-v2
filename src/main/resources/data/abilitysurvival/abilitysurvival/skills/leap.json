@@ -1,0 +1,11 @@
+{
+	"name": "도약",
+	"cooldown": 140,
+	"timeline": [
+		{ "tick": 0,  "type": "dash", "distance": 5, "up": 0.9 },
+		{ "tick": 0,  "type": "particle", "id": "minecraft:cloud", "count": 10, "forward": 0, "y": 0.1, "spread": 0.5 },
+		{ "tick": 0,  "type": "sound", "id": "minecraft:entity.ender_dragon.flap", "volume": 0.6, "pitch": 1.5 },
+		{ "tick": 18, "type": "area_damage", "radius": 3, "angle": 360, "damage": 4, "knockback": 1.0 },
+		{ "tick": 18, "type": "particle", "id": "minecraft:explosion", "count": 2, "forward": 0, "y": 0.2, "spread": 0.5 }
+	]
+}
