@@ -21,6 +21,8 @@ import net.minecraft.util.profiling.ProfilerFiller;
 public final class MotionClips extends SimplePreparableReloadListener<Map<String, MotionClips.Clip>> {
 	public static final Identifier FILE = AbilitySurvival.id("player_animations/locomotion.json");
 	private static volatile Map<String, Clip> clips = Map.of();
+	/** 확인용: 마지막 읽기 결과 */
+	public static volatile String status = "아직 안 읽음";
 
 	public static Clip get(String name) {
 		return clips.get(name);
@@ -108,6 +110,7 @@ public final class MotionClips extends SimplePreparableReloadListener<Map<String
 				}
 			} catch (Exception ex) {
 				AbilitySurvival.LOGGER.error("이동 모션 파일 읽기 실패: {}", ex.toString());
+				status = "읽기 실패: " + ex;
 			}
 		});
 		return map;
@@ -116,6 +119,9 @@ public final class MotionClips extends SimplePreparableReloadListener<Map<String
 	@Override
 	protected void apply(Map<String, Clip> loaded, ResourceManager manager, ProfilerFiller profiler) {
 		clips = Map.copyOf(loaded);
+		if (!status.startsWith("읽기 실패") || !loaded.isEmpty()) {
+			status = loaded.isEmpty() ? "파일 없음 (" + FILE + ")" : loaded.size() + "개 읽음";
+		}
 		AbilitySurvival.LOGGER.info("이동 모션 {}개 로드", loaded.size());
 	}
 }

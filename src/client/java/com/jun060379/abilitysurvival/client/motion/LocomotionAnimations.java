@@ -198,9 +198,28 @@ public final class LocomotionAnimations {
 		return (float) Math.max(0.5, Math.min(1.6, speed / ref));
 	}
 
+	/** 확인용: 월드에 들어가고 3초 뒤 채팅창에 상태를 한 번 띄움 */
+	private static int joinTicks = -1;
+
+	private static void report(Minecraft mc) {
+		Layer me = LAYERS.get(mc.player);
+		String msg = "[이동 모션 확인] 파일: " + MotionClips.status + " | 레이어: "
+				+ (me == null ? "내 캐릭터에 안 붙음" : "붙음, 지금 " + (me.current == null ? "없음" : me.current)
+						+ (me.isActive() ? " (켜짐)" : " (꺼짐)"))
+				+ " | 등록된 레이어 수: " + LAYERS.size();
+		mc.player.sendSystemMessage(net.minecraft.network.chat.Component.literal(msg));
+	}
+
 	public static void clientTick(Minecraft mc) {
-		if (mc.level == null) {
+		if (mc.level == null || mc.player == null) {
+			joinTicks = -1;
 			return;
+		}
+		if (joinTicks >= 0 && ++joinTicks == 60) {
+			report(mc);
+		}
+		if (joinTicks < 0) {
+			joinTicks = 0;
 		}
 		for (var p : mc.level.players()) {
 			Layer s = LAYERS.get(p);
