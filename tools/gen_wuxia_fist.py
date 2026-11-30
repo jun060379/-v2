@@ -7,6 +7,7 @@
 - 준비 → 끊어 치기 → 자세 유지 → 복귀
 굽힘(bend, 도): Bendable Cuboids 필요. 팔·다리 모두 같은 규칙 — 양수는 아래쪽이 뒤로, 음수는 앞으로 접힘
   (BC 코드 확인: 팔다리 모두 같은 방향 설정, rotateX(굽힘)). 그래서 무릎은 양수, 팔꿈치는 음수
+  포즈에는 "접힌 정도"(0~150)만 쓴다. 방향은 fold_to_bend가 정하고, 범위를 벗어나면 생성이 멈춘다
 좌표 방향 (미리보기로 확인함): 팔 X -90 = 정면 수평, 다리 X 음수 = 앞, body X 양수 = 앞으로 숙임, body 위치 Y 음수 = 낮아짐 (PAL 코드 확인)
 body 위치 Z는 쓰지 않음: 발까지 통째로 밀려서 발이 미끄러져 보임
 """
@@ -22,8 +23,19 @@ BONES = ["right_leg", "left_leg", "torso", "head", "right_arm", "left_arm", "bod
 def leg_height(rot_x, bend):
     """골반에서 발바닥까지 세로 길이(픽셀). 허벅지·종아리 6픽셀씩, 무릎은 종아리를 뒤로 접음"""
     a = math.radians(rot_x)
-    k = math.radians(abs(bend))
+    k = math.radians(bend)
     return 6 * math.cos(a) + 6 * math.cos(a + k)
+
+
+MAX_FOLD = 150
+
+
+def fold_to_bend(bone, fold):
+    """접힌 정도(0~150도)를 게임 값으로. 사람 관절은 한쪽으로만 접히므로 반대 방향 값은 아예 못 넣게 막는다.
+    무릎: 종아리가 뒤로 → 양수 / 팔꿈치: 아래팔이 앞으로 → 음수"""
+    if fold < 0 or fold > MAX_FOLD:
+        raise ValueError(f"{bone}: 접힌 정도는 0~{MAX_FOLD}도만 가능 (받은 값 {fold})")
+    return fold if bone.endswith("_leg") else -fold
 
 
 def build(frames, length):
@@ -44,7 +56,7 @@ def build(frames, length):
             ch["rotation"][f"{t:.2f}"] = {"vector": state[b]["rot"]}
             ch["position"][f"{t:.2f}"] = {"vector": state[b]["pos"]}
             if b != "body" and b != "head":
-                ch["bend"][f"{t:.2f}"] = {"vector": [state[b]["bend"], 0, 0]}
+                ch["bend"][f"{t:.2f}"] = {"vector": [fold_to_bend(b, state[b]["bend"]), 0, 0]}
     for ch in bones.values():
         if not ch["bend"]:
             del ch["bend"]
@@ -55,8 +67,8 @@ READY = {
     "body": {"pos": [0, -0.8, 0], "rot": [0, 0, 0]},
     "torso": {"rot": [0, -12, 0]},
     "head": {"rot": [0, 0, 0]},
-    "right_arm": {"rot": [15, 0, 8], "pos": [0, 0, 1], "bend": -85},
-    "left_arm": {"rot": [-60, -15, -5], "pos": [0, 0, -1], "bend": -55},
+    "right_arm": {"rot": [15, 0, 8], "pos": [0, 0, 1], "bend": 85},
+    "left_arm": {"rot": [-60, -15, -5], "pos": [0, 0, -1], "bend": 55},
     "right_leg": {"rot": [10, 0, 4], "bend": 30},
     "left_leg": {"rot": [-30, 0, -3], "bend": 45},
 }
@@ -87,7 +99,7 @@ fist1 = [
             "body": {"pos": [0, -1, 1]}}),
     (0.14, {"torso": {"rot": [0, 22, 0]},
             "right_arm": {"rot": [-90, 6, 0], "pos": [0, 0, -3], "bend": 0},
-            "left_arm": {"rot": [22, 0, -10], "pos": [0, 0, 2], "bend": -100},
+            "left_arm": {"rot": [22, 0, -10], "pos": [0, 0, 2], "bend": 100},
             "body": {"pos": [0, -1.5, -2]},
             "right_leg": {"rot": [22, 0, 4], "bend": 15}, "left_leg": {"rot": [-42, 0, -3], "bend": 55}}),
     (0.28, {}),
@@ -101,11 +113,11 @@ fist2 = [(t, mirror(p)) for t, p in fist1]
 fist3 = [
     (0.00, READY),
     (0.12, {"torso": {"rot": [0, 0, 0]},
-            "right_arm": {"rot": [30, 0, 15], "pos": [0, 0, 2], "bend": -100},
-            "left_arm": {"rot": [30, 0, -15], "pos": [0, 0, 2], "bend": -100},
+            "right_arm": {"rot": [30, 0, 15], "pos": [0, 0, 2], "bend": 100},
+            "left_arm": {"rot": [30, 0, -15], "pos": [0, 0, 2], "bend": 100},
             "body": {"pos": [0, -1, 1], "rot": [-4, 0, 0]}}),
-    (0.20, {"right_arm": {"rot": [-85, 10, 0], "pos": [1, 0, -3], "bend": -10},
-            "left_arm": {"rot": [-85, -10, 0], "pos": [-1, 0, -3], "bend": -10},
+    (0.20, {"right_arm": {"rot": [-85, 10, 0], "pos": [1, 0, -3], "bend": 10},
+            "left_arm": {"rot": [-85, -10, 0], "pos": [-1, 0, -3], "bend": 10},
             "body": {"pos": [0, -2, -3], "rot": [10, 0, 0]},
             "right_leg": {"rot": [28, 0, 6], "bend": 20}, "left_leg": {"rot": [-50, 0, -4], "bend": 70}}),
     (0.42, {}),
