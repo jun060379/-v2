@@ -17,9 +17,9 @@ public final class ComboController {
 	}
 
 	public static final Step[] FIST = {
-			new Step("abilitysurvival:wuxia_fist_1", 8, 6, 3, 0.18),
-			new Step("abilitysurvival:wuxia_fist_2", 8, 6, 3, 0.18),
-			new Step("abilitysurvival:wuxia_fist_3", 12, 10, 4, 0.32),
+			new Step("abilitysurvival:wuxia_fist_1", 12, 9, 4, 0.18),
+			new Step("abilitysurvival:wuxia_fist_2", 12, 9, 4, 0.18),
+			new Step("abilitysurvival:wuxia_fist_3", 17, 14, 6, 0.32),
 	};
 	/** 마지막 타가 끝나고 이 틱 수가 지나면 1타부터 다시 시작 */
 	private static final int RESET_AFTER = 12;
