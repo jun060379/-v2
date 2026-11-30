@@ -97,20 +97,41 @@ def vec(v, default):
     return [x, x, x] if default == 1 else [x, x, x]
 
 
+def lenient(b):
+    """주석·끝 쉼표·제어문자가 섞인 느슨한 JSON 도 읽음"""
+    t = b.decode('utf-8-sig', errors='replace')
+    t = re.sub(r'(?m)^\s*//.*$', '', t)
+    t = re.sub(r',(\s*[}\]])', r'\1', t)
+    return json.loads(t, strict=False)
+
+
 def main():
     src, out_dir, name = sys.argv[1:4]
     ns = sys.argv[4] if len(sys.argv) > 4 else os.path.basename(os.path.normpath(out_dir))
     z = zipfile.ZipFile(src)
-    files = z.namelist()
-    meta = json.loads(z.read('ysm.json')) if 'ysm.json' in files else {}
+    raw = z.namelist()
+    # zip 안에 폴더가 한 겹 더 있는 경우: ysm.json 이 있는 폴더를 기준으로
+    ysm = sorted([f for f in raw if f.endswith('ysm.json')], key=len)
+    prefix = ysm[0][:-len('ysm.json')] if ysm else ''
+    if not ysm:
+        mains = sorted([f for f in raw if f.lower().endswith('main.json') and '/models/' in '/' + f], key=len)
+        if mains:
+            prefix = mains[0][:mains[0].lower().rfind('models/')]
+    files = [f[len(prefix):] for f in raw if f.startswith(prefix)]
+    _read = z.read
+    z.read = lambda n: _read(prefix + n)
+    meta = lenient(z.read('ysm.json')) if 'ysm.json' in files else {}
     player = meta.get('files', {}).get('player', {})
-    model_path = player.get('model', {}).get('main', 'models/main.json')
+    model_path = player.get('model', {}).get('main') or next(
+        (f for f in ('models/main.json', 'main.json') if f in files), 'models/main.json')
     tex = player.get('texture', [{}])
-    tex_path = (tex[0].get('uv') if isinstance(tex, list) and tex else None) or next(
-        f for f in files if f.startswith('textures/') and f.endswith('.png'))
-    anim_path = player.get('animation', {}).get('main', 'animations/main.animation.json')
+    tex_path = (tex[0].get('uv') if isinstance(tex, list) and tex and isinstance(tex[0], dict) else None) or next(
+        (f for f in files if f.startswith('textures/') and f.endswith('.png') and 'arrow' not in f), None) or next(
+        f for f in files if f.endswith('.png') and 'arrow' not in f.lower() and '/' not in f)
+    anim_path = player.get('animation', {}).get('main') or next(
+        (f for f in ('animations/main.animation.json', 'main.animation.json') if f in files), '')
 
-    geo_doc = json.loads(z.read(model_path))
+    geo_doc = lenient(z.read(model_path))
     geo = geo_doc['minecraft:geometry'][0]
     bones = {b['name']: b for b in geo['bones']}
     children = {}
@@ -119,7 +140,7 @@ def main():
 
     rot_add, pos_add, scale0 = {}, {}, set()
     if anim_path in files:
-        anims = json.loads(z.read(anim_path)).get('animations', {})
+        anims = lenient(z.read(anim_path)).get('animations', {})
         use = [k for k in anims if k == 'idle' or k.startswith('parallel') or k.startswith('pre_parallel')]
         for k in use:
             for bn, bd in anims[k].get('bones', {}).items():
