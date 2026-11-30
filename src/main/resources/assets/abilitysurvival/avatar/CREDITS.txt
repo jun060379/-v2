@@ -8,5 +8,5 @@ combo_f — 두 Yes Steve Model 모델을 합친 소체
 fox_f — 술여우(Wine Fox / 酒狐, Yes Steve Model 기본 모델)를 고친 소체
 원작 제작: 哥斯拉, 星屑海螺, 浅陌菌, 祸御神, 羊毛, 蓝玫瑰, Dra铁锭
 원작 출처: https://github.com/Elaina69/Yes-Steve-Model-Repo (Unknown/wine_fox - 女仆.zip)
-변경: 귀·꼬리·치마를 떼고, 다리를 1.1배로 늘림(위쪽은 그만큼 올림), 골반 박스와 허벅지 윗부분을 덧댐.
+변경: 귀·꼬리·치마를 떼고, 다리를 1.1배로 늘림(위쪽은 그만큼 올림), 골반 윗단을 넓히고, 속바지 다리선을 V자(안쪽이 더 내려옴)로 다시 짬.
 라이선스: CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). 비상업 용도로만.
