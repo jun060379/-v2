@@ -114,10 +114,13 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 			context.waitTicks(3);
 			context.takeScreenshot("k5_stance_key");
 			// 세로베기 들어 올린 자세만 고정해서 확인
-			context.runOnClient(mc -> com.jun060379.abilitysurvival.client.SkillAnimations.play(mc.player,
-					"abilitysurvival-test:pose_raise"));
-			context.waitTicks(4);
-			context.takeScreenshot("p_raise");
+			for (int i = 0; i < 3; i++) {
+				final int n = i;
+				context.runOnClient(mc -> com.jun060379.abilitysurvival.client.SkillAnimations.play(mc.player,
+						"abilitysurvival-test:pose_raise" + n));
+				context.waitTicks(4);
+				context.takeScreenshot("p_raise" + n);
+			}
 
 		}
 	}
