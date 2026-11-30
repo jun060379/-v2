@@ -23,12 +23,15 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 			orbit(context, singleplayer, "m4_back45", 135);
 			orbit(context, singleplayer, "m5_back", 180);
 			// 체형 수치 비교: 남성형 / 곡선 강조
+			context.runOnClient(mc -> com.jun060379.abilitysurvival.client.appearance.BodyShape.get().hair = 0f);
 			shape(context, 0.6f, 1f, 1f, 0f);
 			orbit(context, singleplayer, "n1_nosway_side", 90);
 			shape(context, 1f, 1.1f, 0.92f, 1.4f);
 			orbit(context, singleplayer, "n2_curvy_front45", 45);
 			orbit(context, singleplayer, "n3_curvy_side", 90);
 			shape(context, 0.6f, 1f, 1f, 1f);
+			orbit(context, singleplayer, "n4_default_nohair_side", 90);
+			context.runOnClient(mc -> com.jun060379.abilitysurvival.client.appearance.BodyShape.get().hair = 1f);
 			endOrbit(context, singleplayer);
 			context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 			context.waitTicks(5);
@@ -167,6 +170,17 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 			mc.options.hideGui = true;
 		});
 		context.waitTicks(12);
+		// 마네킹 몸은 머리와 50도 넘게 차이 날 때만 따라 도니까, 찍기 직전 몸 각도를 머리와 같게 맞춤
+		context.runOnClient(mc -> {
+			for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+				if (e instanceof net.minecraft.world.entity.LivingEntity le && !(e instanceof net.minecraft.client.player.LocalPlayer)) {
+					le.yBodyRot = face;
+					le.yBodyRotO = face;
+					le.setYHeadRot(face);
+					le.yHeadRotO = face;
+				}
+			}
+		});
 		context.runOnClient(mc -> {
 			for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
 				if (e instanceof net.minecraft.world.entity.LivingEntity le && !(e instanceof net.minecraft.client.player.LocalPlayer)) {

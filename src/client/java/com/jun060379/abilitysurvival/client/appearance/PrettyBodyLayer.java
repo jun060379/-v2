@@ -88,7 +88,6 @@ public class PrettyBodyLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 	// 스킨 위치 (64x64)
 	private static final Skin HEAD = new Skin(0, 0, 8, 8, 8);
 	private static final Skin HAIR_BACK = new Skin(24, 8, 8, 8, 0, true);
-	private static final Skin HAIR_BACK_HAT = new Skin(56, 8, 8, 8, 0, true);
 	private static final Skin HAIR_RIGHT = new Skin(0, 8, 8, 8, 0, true);
 	private static final Skin HAIR_LEFT = new Skin(16, 8, 8, 8, 0, true);
 	private static final Skin BODY = new Skin(16, 16, 8, 12, 4);
@@ -202,25 +201,26 @@ public class PrettyBodyLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 		leg(ps, draw, model.leftLeg, bend(state, "left_leg"), false, state.showLeftPants);
 	}
 
-	/** 뒷머리·옆머리. 머리 부위를 따라감. len: 길이 배율 */
+	/** 뒷머리·옆머리. 머리 부위를 따라감 (머리 상자: x -4~4, y -8~0, z -4~4). len: 길이 배율 */
 	private static void hair(PoseStack ps, Draw draw, ModelPart head, float len) {
 		float bottom = 1.0f + 7.0f * len; // 머리 밑(0)에서 아래로 얼마나 내려오나
-		List<Piece> back = new ArrayList<>();
-		// 뒷머리: 뒤통수에서 등으로, 아래로 갈수록 넓고 뒤로
-		back.add(new Piece(new Seg(-7.6f, bottom, 0f, 4.25f, 4.15f, 0.55f, 0f, 4.9f, 4.35f, 0.6f, 0f, 1f), HAIR_BACK));
-		// 옆머리: 얼굴 옆을 감싸며 어깨 앞으로
-		float side = 0.5f + 2.5f * len;
-		back.add(new Piece(new Seg(-6.5f, side, -4.25f, -0.4f, 0.45f, 3.3f, -4.6f, -0.9f, 0.5f, 1.9f, 0.1f, 1f),
+		float mid = -1.0f;
+		List<Piece> hair = new ArrayList<>();
+		// 뒷머리 위: 뒤통수에 붙어서 목 뒤까지 (살짝 좁아짐)
+		hair.add(new Piece(new Seg(-6.5f, mid + 0.3f, 0f, 4.35f, 4.05f, 0.45f, 0f, 4.55f, 3.75f, 0.5f, 0.15f, 0.9f),
+				HAIR_BACK));
+		// 뒷머리 아래: 등 곡선을 따라 살짝 뒤로, 끝으로 갈수록 좁게
+		hair.add(new Piece(new Seg(mid, bottom, 0f, 4.55f, 3.75f, 0.5f, 0f, 4.2f + 0.25f * len, 2.6f, 0.4f, 0.55f,
+				1f), HAIR_BACK));
+		// 옆머리: 얼굴 앞 가장자리를 따라 가는 가닥으로 내려옴
+		float side = 1.0f + 2.5f * len;
+		hair.add(new Piece(new Seg(-5.8f, side, -4.25f, -2.6f, 0.45f, 0.9f, -4.15f, -2.3f, 0.4f, 0.55f, 0.3f, 1f),
 				HAIR_RIGHT));
-		back.add(new Piece(new Seg(-6.5f, side, 4.25f, -0.4f, 0.45f, 3.3f, 4.6f, -0.9f, 0.5f, 1.9f, 0.1f, 1f),
+		hair.add(new Piece(new Seg(-5.8f, side, 4.25f, -2.6f, 0.45f, 0.9f, 4.15f, -2.3f, 0.4f, 0.55f, 0.3f, 1f),
 				HAIR_LEFT));
-		List<Piece> hat = List.of(
-				new Piece(new Seg(-7.9f, bottom + 0.3f, 0f, 4.55f, 4.45f, 0.55f, 0f, 5.2f, 4.65f, 0.6f, 0f, 1f),
-						HAIR_BACK_HAT));
 		ps.pushPose();
 		head.translateAndRotate(ps);
-		draw.pieces(ps, back, false, null);
-		draw.pieces(ps, hat, false, null);
+		draw.pieces(ps, hair, false, null);
 		ps.popPose();
 	}
 
