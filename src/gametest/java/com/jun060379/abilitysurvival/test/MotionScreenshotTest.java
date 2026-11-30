@@ -139,32 +139,42 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 	}
 
 	/**
-	 * 외형 확인 샷: 플레이어 앞 2.6블록에 마네킹(같은 몸 렌더러)을 세우고 yaw 만큼 돌려서 1인칭으로 찍는다.
-	 * (카메라를 다른 엔티티로 옮기면 마크가 내 캐릭터를 아예 안 그려서 이 방식을 씀)
+	 * 외형 확인 샷: 플레이어 앞 1.8블록에 마네킹(같은 몸 렌더러)을 하나 세워 두고 yaw 만큼 돌려서 1인칭으로 찍는다.
+	 * (카메라를 다른 엔티티로 옮기면 마크가 내 캐릭터를 아예 안 그려서 이 방식을 씀. kill 하면 사망 모션이 찍혀서 tp 로 돌림)
 	 */
 	private static void orbit(ClientGameTestContext context, TestSingleplayerContext sp, String name, int yaw) {
-		sp.getServer().runCommand("kill @e[type=minecraft:mannequin]");
-		sp.getServer().runCommand("tp @p ~ ~ ~ 0 18");
-		context.waitTicks(2);
-		double[] p = context.computeOnClient(mc -> new double[] {mc.player.getX(), mc.player.getY(), mc.player.getZ()});
 		float face = 180f + yaw; // 180 = 플레이어를 바라봄 (정면)
-		sp.getServer().runCommand(String.format(java.util.Locale.ROOT,
-				"summon minecraft:mannequin %.3f %.3f %.3f {Rotation:[%.1ff,0f],hide_description:1b,immovable:1b}", p[0],
-				p[1], p[2] + 2.6, face));
+		boolean exists = context.computeOnClient(mc -> {
+			for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+				if (e.getType() == net.minecraft.world.entity.EntityType.MANNEQUIN) {
+					return true;
+				}
+			}
+			return false;
+		});
+		if (!exists) {
+			sp.getServer().runCommand("tp @p ~ ~ ~ 0 20");
+			context.waitTicks(2);
+			double[] p = context.computeOnClient(mc -> new double[] {mc.player.getX(), mc.player.getY(), mc.player.getZ()});
+			sp.getServer().runCommand(String.format(java.util.Locale.ROOT,
+					"summon minecraft:mannequin %.3f %.3f %.3f {Rotation:[%.1ff,0f],hide_description:1b,immovable:1b}", p[0],
+					p[1], p[2] + 1.8, face));
+		} else {
+			sp.getServer().runCommand(String.format(java.util.Locale.ROOT,
+					"execute as @e[type=minecraft:mannequin] at @s run tp @s ~ ~ ~ %.1f 0", face));
+		}
 		context.runOnClient(mc -> {
 			mc.options.setCameraType(CameraType.FIRST_PERSON);
 			mc.options.hideGui = true;
 		});
-		context.waitTicks(6);
+		context.waitTicks(12);
 		context.runOnClient(mc -> {
-			int n = 0;
 			for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
-				if (!(e instanceof net.minecraft.client.player.LocalPlayer)) {
-					n++;
-					System.out.println("[ORBIT] " + name + " entity=" + e + " yaw=" + e.getYRot());
+				if (e instanceof net.minecraft.world.entity.LivingEntity le && !(e instanceof net.minecraft.client.player.LocalPlayer)) {
+					System.out.println("[ORBIT] " + name + " " + e + " yaw=" + e.getYRot() + " body=" + le.yBodyRot + " head="
+							+ le.getYHeadRot());
 				}
 			}
-			System.out.println("[ORBIT] " + name + " others=" + n + " player=" + mc.player.position());
 		});
 		context.takeScreenshot(name);
 	}
