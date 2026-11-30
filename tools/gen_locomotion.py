@@ -51,14 +51,14 @@ walk_pass = {
 
 # 달리기: 앞으로 숙이고, 무릎을 높이, 팔은 90도로 접어 크게
 run_contact = {
-    "body": {"rot": [10, 0, 0]}, "torso": {"rot": [0, 8, 0]},
-    "right_leg": {"rot": [-38, 0, 1], "bend": 18}, "left_leg": {"rot": [32, 0, -1], "bend": 40},
-    "right_arm": {"rot": [40, 0, 5], "bend": 80}, "left_arm": {"rot": [-50, 0, -5], "bend": 95},
+    "body": {"rot": [18, 0, 0]}, "torso": {"rot": [0, 12, 0]},
+    "right_leg": {"rot": [-50, 0, 1], "bend": 15}, "left_leg": {"rot": [45, 0, -1], "bend": 50},
+    "right_arm": {"rot": [60, 0, 6], "bend": 85}, "left_arm": {"rot": [-70, 0, -6], "bend": 100},
 }
 run_pass = {
     "torso": {"rot": [0, 0, 0]},
-    "right_leg": {"rot": [6, 0, 1], "bend": 22}, "left_leg": {"rot": [-35, 0, -1], "bend": 105},
-    "right_arm": {"rot": [0, 0, 5], "bend": 85}, "left_arm": {"rot": [-5, 0, -5], "bend": 85},
+    "right_leg": {"rot": [10, 0, 1], "bend": 30}, "left_leg": {"rot": [-55, 0, -1], "bend": 125},
+    "right_arm": {"rot": [0, 0, 6], "bend": 90}, "left_arm": {"rot": [-10, 0, -6], "bend": 90},
 }
 
 # 웅크리기: 엉덩이를 뒤로 빼고 상체를 숙이며 무릎을 깊게
@@ -130,7 +130,7 @@ guard_pass = {"right_leg": {"rot": [0, 0, 3], "bend": 22}, "left_leg": {"rot": [
 write(sys.argv[1] if len(sys.argv) > 1 else OUT, {
     "loco_idle": build(idle, 3.0, loop=True),
     "loco_walk": build(cycle(walk_contact, walk_pass, 0.56), 0.56, loop=True),
-    "loco_run": build(cycle(run_contact, run_pass, 0.48), 0.48, loop=True),
+    "loco_run": build(cycle(run_contact, run_pass, 0.42), 0.42, loop=True),
     "loco_crouch_idle": build(crouch_idle, 3.0, loop=True),
     "loco_crouch_walk": build(cycle(crouch_contact, crouch_pass, 1.0), 1.0, loop=True),
     "loco_stop": build(stop, 0.55),

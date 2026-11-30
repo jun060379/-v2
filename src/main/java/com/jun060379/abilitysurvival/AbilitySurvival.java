@@ -22,6 +22,7 @@ public class AbilitySurvival implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		com.jun060379.abilitysurvival.movement.MovementTuning.init();
 		PayloadTypeRegistry.serverboundPlay().register(UseSkillPayload.TYPE, UseSkillPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(PlayAnimationPayload.TYPE, PlayAnimationPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(UseSkillPayload.TYPE,

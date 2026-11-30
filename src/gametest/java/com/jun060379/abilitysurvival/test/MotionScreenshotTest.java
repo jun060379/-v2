@@ -23,10 +23,14 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 			context.takeScreenshot("3_walk_b");
 
 			context.getInput().holdKey(options -> options.keySprint);
-			context.waitTicks(15);
+			context.waitTicks(20);
 			context.takeScreenshot("4_run_a");
-			context.waitTicks(4);
+			context.waitTicks(2);
 			context.takeScreenshot("5_run_b");
+			context.waitTicks(2);
+			context.takeScreenshot("5_run_c");
+			context.waitTicks(2);
+			context.takeScreenshot("5_run_d");
 			context.getInput().releaseKey(options -> options.keySprint);
 			context.getInput().releaseKey(options -> options.keyUp);
 			context.waitTicks(20);

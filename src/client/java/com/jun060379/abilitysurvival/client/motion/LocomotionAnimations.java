@@ -24,9 +24,10 @@ import org.jetbrains.annotations.NotNull;
 public final class LocomotionAnimations {
 	public static final Identifier LAYER = AbilitySurvival.id("locomotion");
 	private static final int FADE_TICKS = 4;
-	private static final double WALK_REF = 0.216;
-	private static final double RUN_REF = 0.28;
-	private static final double CROUCH_REF = 0.065;
+	/** 모션이 1배속일 때의 이동 속도 (블록/틱). 기본 이속 +10% 반영 */
+	private static final double WALK_REF = 0.216 * 1.1;
+	private static final double RUN_REF = 0.28 * 1.1;
+	private static final double CROUCH_REF = 0.065 * 1.1;
 	private static final int STOP_TICKS = 11;
 	private static final int TURN_TICKS = 8;
 
@@ -181,7 +182,7 @@ public final class LocomotionAnimations {
 		if (!moving) {
 			return combat ? "loco_guard_idle" : "loco_idle";
 		}
-		if (p.isSprinting() || speed > 0.25) {
+		if (p.isSprinting() || speed > 0.27) {
 			return "loco_run";
 		}
 		return combat ? "loco_guard_walk" : "loco_walk";
@@ -257,7 +258,7 @@ public final class LocomotionAnimations {
 					continue;
 				}
 			}
-			if (speed > 0.18) {
+			if (speed > 0.2) {
 				s.runDirX = dx / speed;
 				s.runDirZ = dz / speed;
 				s.lastFastTick = now;
