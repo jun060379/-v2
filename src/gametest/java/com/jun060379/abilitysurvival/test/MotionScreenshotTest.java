@@ -23,13 +23,12 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 			orbit(context, singleplayer, "m4_back45", 135);
 			orbit(context, singleplayer, "m5_back", 180);
 			// 체형 수치 비교: 남성형 / 곡선 강조
-			shape(context, 0f, 1f, 1f);
-			orbit(context, singleplayer, "n1_flat_front45", 45);
-			orbit(context, singleplayer, "n2_flat_side", 90);
-			shape(context, 1f, 1.15f, 0.9f);
-			orbit(context, singleplayer, "n3_curvy_front45", 45);
-			orbit(context, singleplayer, "n4_curvy_side", 90);
-			shape(context, 0.6f, 1f, 1f);
+			shape(context, 0.6f, 1f, 1f, 0f);
+			orbit(context, singleplayer, "n1_nosway_side", 90);
+			shape(context, 1f, 1.1f, 0.92f, 1.4f);
+			orbit(context, singleplayer, "n2_curvy_front45", 45);
+			orbit(context, singleplayer, "n3_curvy_side", 90);
+			shape(context, 0.6f, 1f, 1f, 1f);
 			endOrbit(context, singleplayer);
 			context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 			context.waitTicks(5);
@@ -189,12 +188,13 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 		context.waitTicks(2);
 	}
 
-	private static void shape(ClientGameTestContext context, float chest, float hip, float waist) {
+	private static void shape(ClientGameTestContext context, float chest, float hip, float waist, float sway) {
 		context.runOnClient(mc -> {
 			var b = com.jun060379.abilitysurvival.client.appearance.BodyShape.get();
 			b.chest = chest;
 			b.hip = hip;
 			b.waist = waist;
+			b.sway = sway;
 		});
 	}
 }

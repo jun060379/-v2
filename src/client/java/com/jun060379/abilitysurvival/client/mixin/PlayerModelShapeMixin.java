@@ -4,6 +4,7 @@ import com.jun060379.abilitysurvival.client.appearance.BodyShape;
 import com.jun060379.abilitysurvival.client.appearance.PrettyBodyLayer;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.world.entity.player.PlayerModelType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -11,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * 개선 모델: PAL 이 뼈를 다 놓은 뒤(우선순위 3000 > PAL 2001) 바닐라 몸통·팔·다리를 숨기고,
- * 머리를 줄여 목 높이만큼 올린다. 실제 몸은 PrettyBodyLayer 가 그린다.
- * 부위 위치·회전은 그대로 두므로 손에 든 아이템·검집 등은 원래 자리 그대로.
+ * 관절 위치를 새 비율로 옮긴다 (어깨 좁게·처지게, 엉덩이 관절 위로 = 다리 길게, 목만큼 머리 올림).
+ * 관절 자체를 옮기므로 손에 든 아이템도 새 손 위치를 따라간다. 실제 몸은 PrettyBodyLayer 가 그린다.
  */
 @Mixin(value = PlayerModel.class, priority = 3000)
 public abstract class PlayerModelShapeMixin {
@@ -28,7 +29,31 @@ public abstract class PlayerModelShapeMixin {
 		self.leftArm.visible = false;
 		self.rightLeg.visible = false;
 		self.leftLeg.visible = false;
-		self.head.y -= 1.0f;
+
+		boolean slim = state.skin != null && state.skin.model() == PlayerModelType.SLIM;
+		float off = PrettyBodyLayer.armOffset(slim);
+		// 바닐라 팔 중심 = 5 + off → ARM_CENTER 로 (안쪽으로)
+		float armIn = (5f + off) - PrettyBodyLayer.ARM_CENTER * BodyShape.get().shoulder;
+		// S자 자세: 가슴이 뒤로 젖혀진 만큼 어깨·머리도 뒤로
+		float arch = (float) Math.sin(PrettyBodyLayer.CHEST_ARCH * shape.sway);
+		float archHead = PrettyBodyLayer.ARCH_PIVOT * arch;
+		float archArm = (PrettyBodyLayer.ARCH_PIVOT - 2f) * arch;
+		self.rightArm.x += armIn;
+		self.leftArm.x -= armIn;
+		self.rightArm.y += PrettyBodyLayer.SHOULDER_DROP;
+		self.leftArm.y += PrettyBodyLayer.SHOULDER_DROP;
+		self.rightArm.z += archArm;
+		self.leftArm.z += archArm;
+
+		float legIn = 1.9f - PrettyBodyLayer.LEG_CENTER;
+		float legUp = 12f - PrettyBodyLayer.TORSO;
+		self.rightLeg.x += legIn;
+		self.leftLeg.x -= legIn;
+		self.rightLeg.y -= legUp;
+		self.leftLeg.y -= legUp;
+
+		self.head.y -= PrettyBodyLayer.NECK;
+		self.head.z += archHead;
 		self.head.xScale *= shape.head;
 		self.head.yScale *= shape.head;
 		self.head.zScale *= shape.head;

@@ -16,6 +16,8 @@ import java.nio.file.Path;
  * shoulder : 어깨 너비 배율 (1 = 기본)
  * waist    : 허리 너비 배율 (1 = 기본, 작을수록 잘록)
  * head     : 머리 크기 배율 (바닐라 1)
+ * sway     : S자 자세 정도 (골반 앞기울임 + 가슴 젖힘, 0 = 꼿꼿이)
+ * hair     : 머리카락 길이 (0 = 없음, 1 = 등 중간까지)
  */
 public final class BodyShape {
 	public boolean enabled = true;
@@ -24,6 +26,8 @@ public final class BodyShape {
 	public float shoulder = 1.0f;
 	public float waist = 1.0f;
 	public float head = 0.9f;
+	public float sway = 1.0f;
+	public float hair = 1.0f;
 
 	private static BodyShape current;
 
