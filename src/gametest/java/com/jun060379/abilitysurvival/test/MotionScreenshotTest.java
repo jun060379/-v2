@@ -114,6 +114,14 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 			context.waitTicks(3);
 			context.takeScreenshot("k5_stance_key");
 
+			// 실험: 가로베기 자세에서 손목 각도 (감기 5가지, 때리기 5가지)
+			String[] cal = {"hw_w0", "hw_w1", "hw_w2", "hw_w3", "hw_w4", "hw_s0", "hw_s1", "hw_s2", "hw_s3", "hw_s4"};
+			for (String c : cal) {
+				context.runOnClient(mc -> com.jun060379.abilitysurvival.client.SkillAnimations.play(mc.player,
+						"abilitysurvival-test:" + c));
+				context.waitTicks(3);
+				context.takeScreenshot(c);
+			}
 		}
 	}
 }

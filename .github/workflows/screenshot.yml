@@ -41,6 +41,14 @@ jobs:
           cp shot.log out/shot.log
           L=$(find . -name latest.log -path '*clientGameTest*' | head -1); [ -n "$L" ] && cp "$L" out/game.log || true
           ls out
+      - name: remove old screenshots
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for a in $(gh release view screens --repo ${{ github.repository }} --json assets -q '.assets[].name' 2>/dev/null); do
+            gh release delete-asset screens "$a" --repo ${{ github.repository }} -y || true
+          done
       - name: publish screenshots
         if: always()
         uses: softprops/action-gh-release@v2
