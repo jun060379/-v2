@@ -5,7 +5,6 @@
  "length": 14,
  "link": 11,
  "strike": 6,
- "push": 0.15,
  "start": {
   "side": "left",
   "height": "low",
@@ -17,5 +16,11 @@
   "height": "high",
   "lean": "center",
   "twist": "left"
- }
+ },
+ "moves": [
+  {
+   "at": 4,
+   "push": 0.12
+  }
+ ]
 }

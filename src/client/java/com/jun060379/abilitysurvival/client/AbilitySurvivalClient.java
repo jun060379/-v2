@@ -1,6 +1,7 @@
 package com.jun060379.abilitysurvival.client;
 
 import com.jun060379.abilitysurvival.AbilitySurvival;
+import com.jun060379.abilitysurvival.client.motion.LocomotionAnimations;
 import com.jun060379.abilitysurvival.client.motion.LocomotionTuning;
 import com.jun060379.abilitysurvival.client.motion.ProceduralLocomotion;
 import com.zigythebird.playeranim.api.PlayerAnimationFactory;
@@ -25,7 +26,7 @@ import org.lwjgl.glfw.GLFW;
 public class AbilitySurvivalClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
-		// 기본 이동 모션은 SmoothPlayerAnimations 모드에 맡김 (같이 설치). 자체 코드(ProceduralLocomotion)는 보류.
+		// 기본 이동 모션: LocomotionAnimations (키프레임 반복). 예전 자체 코드(ProceduralLocomotion)는 안 씀.
 		if (false) {
 			PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(AbilitySurvival.id("locomotion"), 100,
 					ProceduralLocomotion::new);
@@ -45,6 +46,8 @@ public class AbilitySurvivalClient implements ClientModInitializer {
 				}
 			}
 		});
+		LocomotionAnimations.init();
+		ClientTickEvents.END_CLIENT_TICK.register(LocomotionAnimations::clientTick);
 		SkillAnimations.init();
 		ClientTickEvents.END_CLIENT_TICK.register(ComboController::clientTick);
 		// 맞힌 순간 히트스톱 (내 캐릭터, 클라이언트 쪽에서만)

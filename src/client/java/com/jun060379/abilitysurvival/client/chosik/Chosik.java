@@ -11,12 +11,16 @@ package com.jun060379.abilitysurvival.client.chosik;
  * @param length    모션 전체 길이
  * @param link      다음 초식으로 이어칠 수 있는 시점 (상성에 따라 앞뒤로 조정됨)
  * @param strike    타격 순간
- * @param push      타격 순간 앞으로 밀리는 양
+ * @param moves     몸이 실제로 움직이는 순간들 (양수 = 앞으로, 음수 = 뒤로 빠짐)
  * @param start     시작 자세
  * @param end       끝 자세
  */
 public record Chosik(String id, String name, SlotType slot, String animation, int length, int link, int strike,
-		double push, Form start, Form end) {
+		java.util.List<Move> moves, Form start, Form end) {
+
+	/** at 틱에 바라보는 방향으로 push만큼 밀림 (음수면 뒤로) */
+	public record Move(int at, double push) {
+	}
 
 	public enum SlotType {
 		BASIC("기본초식"), ENHANCED("강화초식"), FINISHER("종결초식");

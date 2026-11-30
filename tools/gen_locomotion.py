@@ -1,0 +1,92 @@
+"""기본 이동 모션 (반복): 대기, 걷기, 달리기, 웅크린 대기, 웅크려 걷기.
+공용 함수·좌표 방향은 motionlib.py. 다리 rot X는 바닥 기준 각도 (body 숙임은 자동 보정), bend는 접힌 정도.
+머리(head)는 건드리지 않는다 → 시선은 원래대로 따라감.
+게임에서는 실제 이동 속도에 맞춰 재생 속도를 조절한다 (기준 속도에서 1배).
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+from motionlib import build, mirror, write
+
+OUT = os.path.join(os.path.dirname(__file__), "..", "src/main/resources/assets/abilitysurvival/player_animations/locomotion.json")
+
+
+def cycle(contact, passing, length, extra=None):
+    """반 주기 포즈 두 개(디딤, 지나감)로 한 주기를 만든다. 뒤 반은 좌우 반전."""
+    frames = [
+        (0.0, contact),
+        (length * 0.25, passing),
+        (length * 0.5, mirror(contact)),
+        (length * 0.75, mirror(passing)),
+        (length, contact),
+    ]
+    if extra:
+        frames[0] = (0.0, {**extra, **contact})
+    return frames
+
+
+# 대기: 무릎을 살짝 풀고, 팔이 천천히 숨쉬듯 흔들림
+idle = [
+    (0.0, {"body": {"rot": [0, 0, 0]}, "torso": {"rot": [0, 0, 0]},
+           "right_leg": {"rot": [0, 0, 3], "bend": 4}, "left_leg": {"rot": [0, 0, -3], "bend": 4},
+           "right_arm": {"rot": [0, 0, 3], "bend": 8}, "left_arm": {"rot": [0, 0, -3], "bend": 8}}),
+    (1.5, {"right_arm": {"rot": [-3, 0, 5], "bend": 12}, "left_arm": {"rot": [-3, 0, -5], "bend": 12},
+           "right_leg": {"rot": [0, 0, 3], "bend": 7}, "left_leg": {"rot": [0, 0, -3], "bend": 7}}),
+    (3.0, {"right_arm": {"rot": [0, 0, 3], "bend": 8}, "left_arm": {"rot": [0, 0, -3], "bend": 8},
+           "right_leg": {"rot": [0, 0, 3], "bend": 4}, "left_leg": {"rot": [0, 0, -3], "bend": 4}}),
+]
+
+# 걷기: 오른발 디딤(앞) / 왼발 뒤, 팔은 반대로
+walk_contact = {
+    "body": {"rot": [0, 0, 0]}, "torso": {"rot": [0, 4, 0]},
+    "right_leg": {"rot": [-24, 0, 1], "bend": 5}, "left_leg": {"rot": [20, 0, -1], "bend": 12},
+    "right_arm": {"rot": [18, 0, 3], "bend": 10}, "left_arm": {"rot": [-20, 0, -3], "bend": 20},
+}
+walk_pass = {
+    "torso": {"rot": [0, 0, 0]},
+    "right_leg": {"rot": [2, 0, 1], "bend": 6}, "left_leg": {"rot": [-12, 0, -1], "bend": 45},
+    "right_arm": {"rot": [0, 0, 3], "bend": 12}, "left_arm": {"rot": [0, 0, -3], "bend": 12},
+}
+
+# 달리기: 앞으로 숙이고, 무릎을 높이, 팔은 90도로 접어 크게
+run_contact = {
+    "body": {"rot": [10, 0, 0]}, "torso": {"rot": [0, 8, 0]},
+    "right_leg": {"rot": [-38, 0, 1], "bend": 18}, "left_leg": {"rot": [32, 0, -1], "bend": 40},
+    "right_arm": {"rot": [40, 0, 5], "bend": 80}, "left_arm": {"rot": [-50, 0, -5], "bend": 95},
+}
+run_pass = {
+    "torso": {"rot": [0, 0, 0]},
+    "right_leg": {"rot": [6, 0, 1], "bend": 22}, "left_leg": {"rot": [-35, 0, -1], "bend": 105},
+    "right_arm": {"rot": [0, 0, 5], "bend": 85}, "left_arm": {"rot": [-5, 0, -5], "bend": 85},
+}
+
+# 웅크리기: 엉덩이를 뒤로 빼고 상체를 숙이며 무릎을 깊게
+crouch_base = {
+    "body": {"rot": [22, 0, 0]}, "torso": {"rot": [0, 0, 0]},
+    "right_arm": {"rot": [-25, 0, 6], "bend": 35}, "left_arm": {"rot": [-25, 0, -6], "bend": 35},
+}
+crouch_idle = [
+    (0.0, {**crouch_base, "right_leg": {"rot": [-30, 0, 4], "bend": 75}, "left_leg": {"rot": [-34, 0, -4], "bend": 80}}),
+    (1.5, {"right_leg": {"rot": [-32, 0, 4], "bend": 80}, "left_leg": {"rot": [-36, 0, -4], "bend": 85},
+           "right_arm": {"rot": [-28, 0, 7], "bend": 40}, "left_arm": {"rot": [-28, 0, -7], "bend": 40}}),
+    (3.0, {"right_leg": {"rot": [-30, 0, 4], "bend": 75}, "left_leg": {"rot": [-34, 0, -4], "bend": 80},
+           "right_arm": {"rot": [-25, 0, 6], "bend": 35}, "left_arm": {"rot": [-25, 0, -6], "bend": 35}}),
+]
+crouch_contact = {
+    **crouch_base,
+    "right_leg": {"rot": [-48, 0, 3], "bend": 80}, "left_leg": {"rot": [-12, 0, -3], "bend": 70},
+    "right_arm": {"rot": [-18, 0, 6], "bend": 35}, "left_arm": {"rot": [-32, 0, -6], "bend": 40},
+}
+crouch_pass = {
+    "right_leg": {"rot": [-30, 0, 3], "bend": 75}, "left_leg": {"rot": [-40, 0, -3], "bend": 115},
+    "right_arm": {"rot": [-25, 0, 6], "bend": 35}, "left_arm": {"rot": [-25, 0, -6], "bend": 35},
+}
+
+write(sys.argv[1] if len(sys.argv) > 1 else OUT, {
+    "loco_idle": build(idle, 3.0, loop=True),
+    "loco_walk": build(cycle(walk_contact, walk_pass, 0.56), 0.56, loop=True),
+    "loco_run": build(cycle(run_contact, run_pass, 0.48), 0.48, loop=True),
+    "loco_crouch_idle": build(crouch_idle, 3.0, loop=True),
+    "loco_crouch_walk": build(cycle(crouch_contact, crouch_pass, 1.0), 1.0, loop=True),
+})

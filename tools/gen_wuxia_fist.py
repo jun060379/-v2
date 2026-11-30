@@ -9,7 +9,6 @@ OUT = os.path.join(os.path.dirname(__file__), "..", "src/main/resources/assets/a
 READY = {
     "body": {"pos": [0, -0.8, 0], "rot": [0, 0, 0]},
     "torso": {"rot": [0, -12, 0]},
-    "head": {"rot": [0, 0, 0]},
     "right_arm": {"rot": [15, 0, 8], "pos": [0, 0, 1], "bend": 85},
     "left_arm": {"rot": [-60, -15, -5], "pos": [0, 0, -1], "bend": 55},
     "right_leg": {"rot": [10, 0, 4], "bend": 30},

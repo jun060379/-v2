@@ -37,8 +37,13 @@ def fold_to_bend(bone, fold):
     return fold if bone.endswith("_leg") else -fold
 
 
-def build(frames, length):
-    """frames: [(시간, {뼈: {"rot": [x,y,z], "pos": [x,y,z]}})] — 빠진 값은 이전 프레임 값 유지"""
+def build(frames, length, loop=False):
+    """frames: [(시간, {뼈: {"rot": [x,y,z], "pos": [x,y,z], "bend": 접힌정도}})] — 빠진 값은 이전 프레임 값 유지.
+    - 다리 rot X는 "바닥 기준" 각도로 쓴다. body를 앞으로 숙이면(rot X) 다리도 같이 돌아가므로, 그만큼 빼서 보정한다.
+    - 한 번도 안 쓴 뼈(예: head)는 출력하지 않는다 → 그 뼈는 원래 움직임(시선 등)을 그대로 따른다.
+    - body 위치 Y는 다리 높이로 자동 계산 (발 붙이기), Z는 항상 0.
+    """
+    used = {b for _, pose in frames for b in pose} | {"body"}
     bones = {}
     state = {b: {"rot": [0, 0, 0], "pos": [0, 0, 0], "bend": 0} for b in BONES}
     for t, pose in frames:
@@ -46,20 +51,29 @@ def build(frames, length):
             if b in pose:
                 for k in ("rot", "pos", "bend"):
                     if k in pose[b]:
-                        state[b][k] = pose[b][k]
-            if b == "body":
-                # 발 붙이기: 무릎을 굽히거나 다리를 벌리면 다리 높이가 줄어드니, 그만큼 몸 전체를 내려 바닥에 발을 붙인다
-                h = max(leg_height(state[l]["rot"][0], state[l]["bend"]) for l in ("right_leg", "left_leg"))
-                state["body"]["pos"] = [state["body"]["pos"][0], -(12 - h), 0]
+                        state[b][k] = list(pose[b][k]) if k != "bend" else pose[b][k]
+        lean = state["body"]["rot"][0]
+        # 발 붙이기: 무릎을 굽히거나 다리를 벌리면 다리 높이가 줄어드니, 그만큼 몸 전체를 내려 바닥에 발을 붙인다
+        h = max(leg_height(state[l]["rot"][0], state[l]["bend"]) for l in ("right_leg", "left_leg"))
+        state["body"]["pos"] = [state["body"]["pos"][0], -(12 - h), 0]
+        for b in BONES:
+            if b not in used:
+                continue
+            rot = list(state[b]["rot"])
+            if b.endswith("_leg"):
+                rot[0] = rot[0] - lean
             ch = bones.setdefault(b, {"rotation": {}, "position": {}, "bend": {}})
-            ch["rotation"][f"{t:.2f}"] = {"vector": state[b]["rot"]}
+            ch["rotation"][f"{t:.2f}"] = {"vector": rot}
             ch["position"][f"{t:.2f}"] = {"vector": state[b]["pos"]}
             if b != "body" and b != "head":
                 ch["bend"][f"{t:.2f}"] = {"vector": [fold_to_bend(b, state[b]["bend"]), 0, 0]}
     for ch in bones.values():
         if not ch["bend"]:
             del ch["bend"]
-    return {"animation_length": length, "bones": bones}
+    out = {"animation_length": length, "bones": bones}
+    if loop:
+        out["loop"] = True
+    return out
 
 
 def mirror(pose):

@@ -37,6 +37,19 @@ public final class ChosikRegistry extends SimplePreparableReloadListener<Map<Str
 				o.get("twist").getAsString());
 	}
 
+	private static List<Chosik.Move> moves(JsonObject j) {
+		List<Chosik.Move> list = new ArrayList<>();
+		if (j.has("moves")) {
+			for (var e : j.getAsJsonArray("moves")) {
+				JsonObject m = e.getAsJsonObject();
+				list.add(new Chosik.Move(m.get("at").getAsInt(), m.get("push").getAsDouble()));
+			}
+		} else if (j.has("push")) {
+			list.add(new Chosik.Move(j.get("strike").getAsInt(), j.get("push").getAsDouble()));
+		}
+		return List.copyOf(list);
+	}
+
 	@Override
 	protected Map<String, Chosik> prepare(ResourceManager manager, ProfilerFiller profiler) {
 		Map<String, Chosik> map = new LinkedHashMap<>();
@@ -49,7 +62,7 @@ public final class ChosikRegistry extends SimplePreparableReloadListener<Map<Str
 				map.put(id, new Chosik(id, j.get("name").getAsString(),
 						Chosik.SlotType.valueOf(j.get("slot").getAsString().toUpperCase()),
 						j.get("animation").getAsString(), j.get("length").getAsInt(), j.get("link").getAsInt(),
-						j.get("strike").getAsInt(), j.get("push").getAsDouble(), form(j.getAsJsonObject("start")),
+						j.get("strike").getAsInt(), moves(j), form(j.getAsJsonObject("start")),
 						form(j.getAsJsonObject("end"))));
 			} catch (Exception ex) {
 				AbilitySurvival.LOGGER.error("초식 {} 읽기 실패: {}", path, ex.toString());

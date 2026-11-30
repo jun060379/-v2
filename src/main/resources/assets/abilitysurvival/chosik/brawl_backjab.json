@@ -1,0 +1,26 @@
+{
+ "name": "물러서며 잽",
+ "slot": "basic",
+ "animation": "abilitysurvival:brawl_backjab",
+ "length": 11,
+ "link": 8,
+ "strike": 4,
+ "moves": [
+  {
+   "at": 1,
+   "push": -0.24
+  }
+ ],
+ "start": {
+  "side": "left",
+  "height": "mid",
+  "lean": "center",
+  "twist": "left"
+ },
+ "end": {
+  "side": "left",
+  "height": "mid",
+  "lean": "back",
+  "twist": "left"
+ }
+}

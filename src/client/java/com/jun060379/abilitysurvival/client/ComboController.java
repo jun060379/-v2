@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
  * - 공격 속도 제한: 초식의 "이어치기 시점"에 닿기 전엔 새 공격이 나가지 않음
  * - 상성: 지금 초식과 다음 초식의 상성에 따라 이어치기 시점이 당겨지거나(좋음) 늦어짐(나쁨)
  * - 선입력: 그 전에 누른 공격은 저장해 뒀다가 이어치기 시점에 자동으로 실행
- * - 관성: 타격 순간 몸을 앞으로 살짝 밀어 줌
+ * - 이동: 초식마다 정해진 순간에 앞으로 들어가거나 뒤로 빠짐
  * - 히트스톱: 맞힌 순간 모션을 잠깐 멈춤
  */
 public final class ComboController {
@@ -29,8 +29,6 @@ public final class ComboController {
 	private static int linkAt;
 	private static boolean buffered;
 	private static boolean bypass;
-	private static int pushAt = -1;
-	private static double pushAmount;
 	private static int hitstopUntil = -1;
 
 	private ComboController() {
@@ -67,8 +65,6 @@ public final class ComboController {
 		}
 		current = seq.get(index);
 		startTick = tick;
-		pushAt = tick + current.strike();
-		pushAmount = current.push();
 		linkAt = current.link();
 		if (index + 1 < seq.size()) {
 			linkAt = Math.max(current.strike() + 1, current.link() + Synergy.judge(current, seq.get(index + 1)).rating().linkAdjust);
@@ -91,11 +87,16 @@ public final class ComboController {
 			hitstopUntil = -1;
 			SkillAnimations.setLocalSpeed(1f);
 		}
-		if (tick == pushAt && player.onGround()) {
-			Vec3 look = player.getLookAngle();
-			Vec3 flat = new Vec3(look.x, 0, look.z);
-			if (flat.lengthSqr() > 1.0E-4) {
-				player.push(flat.normalize().scale(pushAmount));
+		// 초식의 전진·후퇴
+		if (current != null && player.onGround()) {
+			for (Chosik.Move m : current.moves()) {
+				if (elapsed() == m.at()) {
+					Vec3 look = player.getLookAngle();
+					Vec3 flat = new Vec3(look.x, 0, look.z);
+					if (flat.lengthSqr() > 1.0E-4) {
+						player.push(flat.normalize().scale(m.push()));
+					}
+				}
 			}
 		}
 		if (buffered && current != null && elapsed() >= linkAt) {
