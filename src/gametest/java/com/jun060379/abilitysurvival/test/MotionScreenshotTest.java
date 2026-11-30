@@ -16,7 +16,7 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 			context.waitTicks(40);
 			context.takeScreenshot("0_vanilla_idle");
 			// 아바타 모델: 기본 소체
-			context.runOnClient(mc -> com.jun060379.abilitysurvival.client.appearance.BodyShape.get().avatar = "abilitysurvival:combo_f");
+			context.runOnClient(mc -> com.jun060379.abilitysurvival.client.appearance.BodyShape.get().avatar = "abilitysurvival:mc_f");
 			context.waitTicks(5);
 			context.takeScreenshot("1_idle");
 

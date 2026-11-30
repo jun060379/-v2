@@ -89,7 +89,7 @@ public class AvatarLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		mats.put(Driver.R_LOWER, bendAt(rl, pv.get(Driver.R_LOWER), bend(state, "right_leg")));
 		mats.put(Driver.L_LOWER, bendAt(ll, pv.get(Driver.L_LOWER), bend(state, "left_leg")));
 
-		RenderType type = RenderTypes.entityCutout(av.texture);
+		RenderType type = RenderTypes.entityCutout(av.useSkin ? state.skin.body().texturePath() : av.texture);
 		int overlay = LivingEntityRenderer.getOverlayCoords(state, 0f);
 		for (Driver d : Driver.values()) {
 			List<Quad> quads = av.groups.get(d);

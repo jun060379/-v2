@@ -48,6 +48,8 @@ public final class AvatarModel {
 
 	public final Identifier id;
 	public final Identifier texture;
+	/** 텍스처 자리에 "skin" 이면 각 플레이어의 스킨을 씀 (바닐라 스킨 배치 64x64) */
+	public final boolean useSkin;
 	public final float scale;
 	public final EnumMap<Driver, List<Quad>> groups = new EnumMap<>(Driver.class);
 	/** 표준 뼈의 기본 자세 피벗 (모델 좌표, 픽셀) */
@@ -64,7 +66,9 @@ public final class AvatarModel {
 		JsonObject desc = geo.getAsJsonObject("description");
 		float texW = desc.has("texture_width") ? desc.get("texture_width").getAsFloat() : 64f;
 		float texH = desc.has("texture_height") ? desc.get("texture_height").getAsFloat() : 64f;
-		this.texture = Identifier.parse(extra.get("texture").getAsString());
+		String texName = extra.get("texture").getAsString();
+		this.useSkin = "skin".equals(texName);
+		this.texture = useSkin ? null : Identifier.parse(texName);
 
 		Map<String, Bone> bones = new HashMap<>();
 		List<Bone> order = new ArrayList<>();
