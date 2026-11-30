@@ -144,23 +144,21 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 	/** 플레이어 주변 yaw 각도(0=정면)에서 가슴 높이로 플레이어를 보는 샷. 카메라는 투명 갑옷 거치대 */
 	private static void orbit(ClientGameTestContext context, TestSingleplayerContext sp, String name, int yaw) {
 		sp.getServer().runCommand("kill @e[type=armor_stand]");
-		sp.getServer().runCommand("execute as @p at @s rotated ~" + yaw
-				+ " 0 positioned ^ ^1.0 ^2.4 run summon armor_stand ~ ~ ~ {Invisible:1b,NoGravity:1b,Marker:1b}");
+		// 서버에 절대 좌표·각도로 소환 (클라이언트에서 돌리면 서버 값으로 되돌아감)
+		double[] p = context.computeOnClient(mc -> new double[] {mc.player.getX(), mc.player.getY(), mc.player.getZ(),
+				mc.player.getYRot()});
+		double a = Math.toRadians(p[3] + yaw);
+		double x = p[0] - Math.sin(a) * 2.4;
+		double z = p[2] + Math.cos(a) * 2.4;
+		double y = p[1] + 1.0;
+		float look = (float) (p[3] + yaw + 180.0);
+		sp.getServer().runCommand(String.format(java.util.Locale.ROOT,
+				"summon armor_stand %.3f %.3f %.3f {Invisible:1b,NoGravity:1b,Marker:1b,Rotation:[%.2ff,3.0f]}", x, y, z,
+				look));
 		context.waitTicks(4);
 		context.runOnClient(mc -> {
 			for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
 				if (e instanceof net.minecraft.world.entity.decoration.ArmorStand) {
-					// 거치대 → 플레이어 몸 가운데 방향으로 직접 돌림
-					double dx = mc.player.getX() - e.getX();
-					double dz = mc.player.getZ() - e.getZ();
-					double dy = (mc.player.getY() + 0.9) - e.getEyeY();
-					float look = (float) Math.toDegrees(Math.atan2(-dx, dz));
-					float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
-					e.setYRot(look);
-					e.yRotO = look;
-					e.setXRot(pitch);
-					e.xRotO = pitch;
-					e.setYHeadRot(look);
 					mc.setCameraEntity(e);
 				}
 			}
