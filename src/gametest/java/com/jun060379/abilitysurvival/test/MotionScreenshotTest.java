@@ -14,6 +14,10 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 			singleplayer.getClientLevel().waitForChunksRender();
 			context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
 			context.waitTicks(40);
+			context.takeScreenshot("0_vanilla_idle");
+			// 아바타 모델 (테스트용 YSM 술여우) 켜기
+			context.runOnClient(mc -> com.jun060379.abilitysurvival.client.appearance.BodyShape.get().avatar = "abilitysurvival-test:wine_fox");
+			context.waitTicks(5);
 			context.takeScreenshot("1_idle");
 
 			// 외형 확인: 주변 여러 각도에서 가까이 (투명 갑옷 거치대 시점)
@@ -22,16 +26,6 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 			orbit(context, singleplayer, "m3_side", 90);
 			orbit(context, singleplayer, "m4_back45", 135);
 			orbit(context, singleplayer, "m5_back", 180);
-			// 체형 수치 비교: 남성형 / 곡선 강조
-			context.runOnClient(mc -> com.jun060379.abilitysurvival.client.appearance.BodyShape.get().hair = 0f);
-			shape(context, 0.6f, 1f, 1f, 0f);
-			orbit(context, singleplayer, "n1_nosway_side", 90);
-			shape(context, 1f, 1.1f, 0.92f, 1.4f);
-			orbit(context, singleplayer, "n2_curvy_front45", 45);
-			orbit(context, singleplayer, "n3_curvy_side", 90);
-			shape(context, 0.6f, 1f, 1f, 1f);
-			orbit(context, singleplayer, "n4_default_nohair_side", 90);
-			context.runOnClient(mc -> com.jun060379.abilitysurvival.client.appearance.BodyShape.get().hair = 1f);
 			endOrbit(context, singleplayer);
 			context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 			context.waitTicks(5);

@@ -57,6 +57,8 @@ public class AbilitySurvivalClient implements ClientModInitializer {
 				}
 			}
 		});
+		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(AbilitySurvival.id("avatar"),
+				new com.jun060379.abilitysurvival.client.avatar.AvatarRegistry());
 		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(AbilitySurvival.id("motion_clips"),
 				new MotionClips());
 		LocomotionAnimations.init();
@@ -67,6 +69,7 @@ public class AbilitySurvivalClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register(
 				(type, renderer, helper, context) -> {
 					if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
+						helper.register(new com.jun060379.abilitysurvival.client.avatar.AvatarLayer(avatar));
 						helper.register(new com.jun060379.abilitysurvival.client.appearance.PrettyBodyLayer(avatar));
 						helper.register(new com.jun060379.abilitysurvival.client.gear.ScabbardLayer(avatar));
 					}

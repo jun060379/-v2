@@ -1,0 +1,6 @@
+wine_fox (Wine Fox / 酒狐) — Yes Steve Model 기본 모델
+출처: https://github.com/Elaina69/Yes-Steve-Model-Repo (Unknown/wine_fox - 女仆.zip)
+제작: 哥斯拉, 星屑海螺, 浅陌菌, 祸御神, 羊毛, 蓝玫瑰, Dra铁锭
+라이선스: CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
+이 저장소에서는 아바타 로더 테스트(스크린샷)용으로만 쓰며, 모드 jar 에는 들어가지 않음.
+tools/ysm_import.py 로 idle 첫 프레임을 구워 넣고 숨김 뼈를 뺀 것 외에 내용은 바꾸지 않음.

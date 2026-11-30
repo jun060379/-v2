@@ -17,13 +17,43 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(value = PlayerModel.class, priority = 3000)
 public abstract class PlayerModelShapeMixin {
+	/** 부위의 기본 위치를 p 로 옮김 (PAL 이 준 움직임 차이는 유지) */
+	private static void abilitysurvival$moveTo(net.minecraft.client.model.geom.ModelPart part, org.joml.Vector3f p) {
+		if (p == null) {
+			return;
+		}
+		var init = part.getInitialPose();
+		part.x += p.x - init.x();
+		part.y += p.y - init.y();
+		part.z += p.z - init.z();
+	}
+
 	@Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)V", at = @At("RETURN"))
 	private void abilitysurvival$applyShape(AvatarRenderState state, CallbackInfo ci) {
-		BodyShape shape = BodyShape.get();
-		if (!shape.enabled || PrettyBodyLayer.firstPerson(state)) {
+		if (PrettyBodyLayer.firstPerson(state)) {
 			return;
 		}
 		PlayerModel self = (PlayerModel) (Object) this;
+		var avatar = com.jun060379.abilitysurvival.client.avatar.AvatarRegistry.active();
+		if (avatar != null) {
+			// 아바타: 바닐라 몸 전부 숨기고, 머리·팔·다리 관절을 모델 피벗으로 (손에 든 아이템도 따라감)
+			self.head.visible = false;
+			self.body.visible = false;
+			self.rightArm.visible = false;
+			self.leftArm.visible = false;
+			self.rightLeg.visible = false;
+			self.leftLeg.visible = false;
+			abilitysurvival$moveTo(self.head, avatar.pivots.get(com.jun060379.abilitysurvival.client.avatar.AvatarModel.Driver.HEAD));
+			abilitysurvival$moveTo(self.rightArm, avatar.pivots.get(com.jun060379.abilitysurvival.client.avatar.AvatarModel.Driver.R_ARM));
+			abilitysurvival$moveTo(self.leftArm, avatar.pivots.get(com.jun060379.abilitysurvival.client.avatar.AvatarModel.Driver.L_ARM));
+			abilitysurvival$moveTo(self.rightLeg, avatar.pivots.get(com.jun060379.abilitysurvival.client.avatar.AvatarModel.Driver.R_LEG));
+			abilitysurvival$moveTo(self.leftLeg, avatar.pivots.get(com.jun060379.abilitysurvival.client.avatar.AvatarModel.Driver.L_LEG));
+			return;
+		}
+		BodyShape shape = BodyShape.get();
+		if (!shape.enabled) {
+			return;
+		}
 		self.body.visible = false;
 		self.rightArm.visible = false;
 		self.leftArm.visible = false;

@@ -10,7 +10,8 @@ import java.nio.file.Path;
 
 /**
  * 개선 모델 체형 수치. config/abilitysurvival_body.json 에서 고친다 (게임 재시작 시 반영).
- * enabled  : false 면 바닐라 몸으로 돌아감
+ * avatar   : 아바타 모델 이름 (예: "abilitysurvival:hwaryeon"). 비우면 아래 enabled 규칙
+ * enabled  : (아바타가 없을 때) 스킨을 늘려 쓰는 간이 개선 몸. false 면 바닐라 몸
  * chest    : 가슴 0(없음) ~ 1(큼)
  * hip      : 골반 너비 배율 (1 = 기본)
  * shoulder : 어깨 너비 배율 (1 = 기본)
@@ -20,7 +21,8 @@ import java.nio.file.Path;
  * hair     : 머리카락 길이 (0 = 없음, 1 = 등 중간까지)
  */
 public final class BodyShape {
-	public boolean enabled = true;
+	public String avatar = "";
+	public boolean enabled = false;
 	public float chest = 0.6f;
 	public float hip = 1.0f;
 	public float shoulder = 1.0f;
