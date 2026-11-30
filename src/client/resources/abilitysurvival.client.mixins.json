@@ -7,7 +7,9 @@
 		"MinecraftAttackMixin",
 		"MinecraftInvoker",
 		"ItemInHandLayerMixin",
-		"ItemStackRenderStateMixin"
+		"ItemStackRenderStateMixin",
+		"PlayerModelShapeMixin",
+		"AvatarRendererHandMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -16,6 +16,19 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 			context.waitTicks(40);
 			context.takeScreenshot("1_idle");
 
+			// 외형 확인: 주변 여러 각도에서 가까이 (투명 갑옷 거치대 시점)
+			orbit(context, singleplayer, "m1_front", 0);
+			orbit(context, singleplayer, "m2_front45", 45);
+			orbit(context, singleplayer, "m3_side", 90);
+			orbit(context, singleplayer, "m4_back45", 135);
+			orbit(context, singleplayer, "m5_back", 180);
+			endOrbit(context, singleplayer);
+			context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+			context.waitTicks(5);
+			context.takeScreenshot("m6_first_person");
+			context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+			context.waitTicks(5);
+
 			context.getInput().holdKey(options -> options.keyUp);
 			context.waitTicks(15);
 			context.takeScreenshot("2_walk_a");
@@ -110,10 +123,43 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 			context.takeScreenshot("k3_thrust");
 			context.waitTicks(25);
 			context.takeScreenshot("k4_sword_guard");
+			orbit(context, singleplayer, "m7_guard45", 45);
+			orbit(context, singleplayer, "m8_guard_side", 90);
+			endOrbit(context, singleplayer);
 			context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_R);
 			context.waitTicks(3);
 			context.takeScreenshot("k5_stance_key");
 
 		}
+	}
+
+	/** 플레이어 주변 yaw 각도(0=정면)에서 가슴 높이로 플레이어를 보는 샷. 카메라는 투명 갑옷 거치대 */
+	private static void orbit(ClientGameTestContext context, TestSingleplayerContext sp, String name, int yaw) {
+		sp.getServer().runCommand("kill @e[type=armor_stand]");
+		sp.getServer().runCommand("execute as @p at @s rotated ~" + yaw
+				+ " 0 positioned ^ ^1.0 ^2.4 run summon armor_stand ~ ~ ~ {Invisible:1b,NoGravity:1b,Marker:1b}");
+		sp.getServer().runCommand("execute as @e[type=armor_stand,limit=1] at @s facing entity @p feet run tp @s ~ ~ ~ ~ 0");
+		context.waitTicks(4);
+		context.runOnClient(mc -> {
+			for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+				if (e instanceof net.minecraft.world.entity.decoration.ArmorStand) {
+					mc.setCameraEntity(e);
+				}
+			}
+			mc.options.setCameraType(CameraType.FIRST_PERSON);
+			mc.options.hideGui = true;
+		});
+		context.waitTicks(3);
+		context.takeScreenshot(name);
+	}
+
+	private static void endOrbit(ClientGameTestContext context, TestSingleplayerContext sp) {
+		context.runOnClient(mc -> {
+			mc.setCameraEntity(mc.player);
+			mc.options.hideGui = false;
+			mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+		});
+		sp.getServer().runCommand("kill @e[type=armor_stand]");
+		context.waitTicks(2);
 	}
 }

@@ -22,7 +22,7 @@ import org.lwjgl.glfw.GLFW;
 /**
  * 클라이언트 진입점. 모션, 이펙트 렌더링, 단축키, HUD는 여기서 등록한다.
  * 단축키 원칙: F1~F12는 기본값으로 쓰지 않는다 (폰+블루투스 키보드에서 F키 줄이 시스템 키로 먹힘).
- * 외형 파츠(appearance/HairLayer)는 테스트 후 일단 꺼 둠.
+ * 외형 파츠(appearance/HairLayer)는 테스트 후 일단 꺼 둠. 개선 몸(PrettyBodyLayer)은 켬.
  */
 public class AbilitySurvivalClient implements ClientModInitializer {
 	@Override
@@ -67,6 +67,7 @@ public class AbilitySurvivalClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register(
 				(type, renderer, helper, context) -> {
 					if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
+						helper.register(new com.jun060379.abilitysurvival.client.appearance.PrettyBodyLayer(avatar));
 						helper.register(new com.jun060379.abilitysurvival.client.gear.ScabbardLayer(avatar));
 					}
 				});
