@@ -19,9 +19,9 @@ ROOT = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'main', 'resou
 NAME = 'base_f'
 
 # ── 색 ──────────────────────────────
-SKIN = (255, 222, 204)
-SKIN_SH = (240, 192, 176)
-BLUSH = (250, 168, 168)
+SKIN = (255, 214, 188)
+SKIN_SH = (238, 176, 156)
+BLUSH = (255, 150, 150)
 HAIR = (54, 48, 72)
 HAIR_HI = (112, 104, 148)
 HAIR_SH = (30, 26, 42)
@@ -30,9 +30,9 @@ TOP_HI = (74, 80, 112)
 TOP_SH = (30, 32, 50)
 LASH = (40, 26, 38)
 WHITE = (255, 255, 255)
-IRIS_DK = (66, 40, 110)
-IRIS = (128, 84, 210)
-IRIS_LT = (200, 166, 250)
+IRIS_DK = (60, 30, 96)
+IRIS = (132, 78, 220)
+IRIS_LT = (226, 170, 255)
 PUPIL = (34, 18, 52)
 MOUTH = (200, 110, 116)
 BROW = (70, 54, 70)
@@ -88,10 +88,10 @@ def strand(parent, name, x, z, top, mid, bottom, w, d, tilt1=(0, 0, 0), tilt2=(0
 cube('Head', 'face', 0, 24.3, 0, 5.6, 5.6, 5.6, k=5, name='head')
 # 눈: 얼굴 앞에 살짝 붙인 별도 큐브 (고해상도)
 for sx, nm in ((-1, 'R'), (1, 'L')):
-    cube('Face', 'eye_' + nm, 1.3 * sx, 25.35, -2.85, 1.75, 1.9, 0.12, k=10, name='eye_' + nm)
-    cube('Face', 'brow', 1.3 * sx, 27.6, -2.86, 1.2, 0.22, 0.1, k=10, rot=(0, 0, -6 * sx),
-         pivot=(1.3 * sx, 27.71, -2.86), name='brow_' + nm)
-cube('Face', 'mouth', 0, 24.8, -2.84, 0.45, 0.25, 0.1, k=10, name='mouth')
+    cube('Face', 'eye_' + nm, 1.22 * sx, 25.15, -2.86, 1.9, 2.05, 0.12, k=12, name='eye_' + nm)
+    cube('Face', 'brow', 1.25 * sx, 27.55, -2.86, 1.1, 0.18, 0.1, k=10, rot=(0, 0, -8 * sx),
+         pivot=(1.25 * sx, 27.64, -2.86), name='brow_' + nm)
+cube('Face', 'mouth', 0, 24.62, -2.84, 0.38, 0.2, 0.1, k=10, name='mouth')
 cube('UpperBody', 'skin', 0, 23.3, 0.1, 1.4, 1.4, 1.4, name='neck')
 
 # ── 몸통 (짧고 좁게) ──
@@ -138,12 +138,12 @@ for sx, nm in ((-1, 'R'), (1, 'L')):
     strand(H, 'SideLockB' + nm, 3.25 * sx, -0.6, 29.4, 25.6, 22.8, 0.9, 1.4, tilt1=(0, 0, 7 * sx),
            tilt2=(0, 0, 4 * sx))
 # 앞머리 7가닥 (두 마디, 끝이 뾰족, 길이 들쭉날쭉)
-BANGS = [(-2.45, 27.3, 10), (-1.65, 26.7, 5), (-0.85, 27.0, 2), (0.0, 26.5, 0), (0.85, 27.1, -2), (1.65, 26.8, -5),
-         (2.45, 27.4, -10)]
+BANGS = [(-2.5, 26.9, 12), (-1.75, 27.4, 6), (-0.95, 26.9, 3), (-0.15, 27.5, 0), (0.65, 26.95, -2), (1.45, 27.45, -5),
+         (2.25, 26.9, -8), (2.75, 27.6, -14)]
 for i, (x, bottom, t) in enumerate(BANGS):
     mid = (30.2 + bottom) / 2 + 0.3
-    strand(H, f'Bang{i}', x, -3.05, 30.2, mid, bottom, 1.0, 0.65, tilt1=(-4, 0, t * 0.5), tilt2=(-6, 0, t * 0.6),
-           w2=0.7, d2=0.55)
+    strand(H, f'Bang{i}', x, -3.05 - 0.04 * (i % 2), 30.2, mid, bottom, 1.15, 0.6, tilt1=(-5, 0, t * 0.5),
+           tilt2=(-8, 0, t * 0.7), w2=0.8, d2=0.5)
 # 바보털
 EXTRA_BONES.append(('Ahoge', H, (0.2, 31.0, 0.0), (-20, 0, 15)))
 cube('Ahoge', 'hair', 0.2, 31.0, 0.0, 0.3, 1.4, 0.3, k=4, name='ahoge_a')
@@ -254,8 +254,8 @@ def paint_face_skin(r, face):
         x0, y0, x1, y1 = r
         w, h = x1 - x0, y1 - y0
         for sx in (0, 1):  # 볼 홍조 (눈 아래)
-            cx = x0 + (int(w * 0.25) if sx == 0 else int(w * 0.75))
-            cy = y0 + int(h * 0.78)
+            cx = x0 + (int(w * 0.2) if sx == 0 else int(w * 0.8))
+            cy = y0 + int(h * 0.86)
             for dx in range(-3, 3):
                 for dy in range(0, 2):
                     px[cx + dx, cy + dy] = mix(SKIN, BLUSH, 0.45 if abs(dx + 0.5) < 2 else 0.22)
@@ -264,7 +264,8 @@ def paint_face_skin(r, face):
 
 
 def paint_eye(r, face, right):
-    """눈 큐브 앞면: 속눈썹·흰자·홍채(그라데이션)·눈동자·하이라이트"""
+    """눈 큐브 앞면 (약 23x25): 두꺼운 위 속눈썹+눈꼬리, 큰 세로 타원 홍채(위 어둡고 아래 밝음), 세로 눈동자,
+    하이라이트 2개, 안쪽에만 작은 흰자, 옅은 아래 속눈썹. 오른눈은 좌우 반전."""
     x0, y0, x1, y1 = r
     if face != 'north':
         for yy in range(y0, y1):
@@ -277,38 +278,56 @@ def paint_eye(r, face, right):
             px[xx, yy] = (0, 0, 0, 0)
 
     def P(x, y, c):
+        x, y = int(x), int(y)
         if 0 <= x < w and 0 <= y < h:
-            xx = x if not right else w - 1 - x  # 오른눈은 좌우 반전 (눈꼬리가 바깥으로)
+            xx = x if right else w - 1 - x  # x=0 이 눈 안쪽(코 쪽)
             px[x0 + xx, y0 + y] = c if len(c) == 4 else c + (255,)
-    ix0, ix1, iy0, iy1 = 2, w - 3, 2, h - 2
-    cxm, cym = (ix0 + ix1) / 2, (iy0 + iy1) / 2 + 0.5
-    for y in range(iy0, iy1 + 1):
-        for x in range(ix0, ix1 + 1):
-            nx, ny = (x - cxm) / ((ix1 - ix0) / 2 + 0.5), (y - cym) / ((iy1 - iy0) / 2 + 0.8)
-            if nx * nx + ny * ny <= 1.0:
-                t = (y - iy0) / max(1, iy1 - iy0)
-                c = mix(IRIS_DK, IRIS, min(1, t * 1.6)) if t < 0.6 else mix(IRIS, IRIS_LT, (t - 0.6) / 0.4)
+    # 홍채: 세로로 긴 타원
+    cx, cy = w * 0.52, h * 0.55
+    rx, ry = w * 0.36, h * 0.42
+    for y in range(h):
+        for x in range(w):
+            nx, ny = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
+            d = nx * nx + ny * ny
+            if d <= 1.0:
+                t = (y - (cy - ry)) / (2 * ry)
+                if t < 0.45:
+                    c = mix(IRIS_DK, IRIS, t / 0.45)
+                else:
+                    c = mix(IRIS, IRIS_LT, min(1.0, (t - 0.45) / 0.5))
+                if d > 0.78:  # 홍채 테두리 어둡게
+                    c = mix(c, IRIS_DK, 0.55)
                 P(x, y, c)
-    for y in range(iy0 + 2, iy1):  # 흰자
-        P(1, y, WHITE)
-        P(w - 2, y, mix(WHITE, IRIS_LT, 0.3))
-    for y in range(int(cym) - 2, int(cym) + 3):  # 눈동자
-        for x in range(int(cxm) - 1, int(cxm) + 2):
-            P(x, y, PUPIL)
-    for x in range(0, w):  # 위 속눈썹 두 줄
-        P(x, 0, LASH)
-        P(x, 1, LASH)
-    P(0, 2, LASH)  # 바깥 꼬리
-    P(w - 1, 0, (0, 0, 0, 0))
-    for x in range(4, w - 4):  # 아래 속눈썹 (옅게)
-        P(x, h - 1, mix(SKIN, LASH, 0.55))
-    hx, hy = int(cxm) - 3, iy0 + 2  # 하이라이트
-    for dy in range(3):
-        for dx in range(3):
-            if not (dx == 2 and dy == 2):
+    # 눈동자 (세로 타원)
+    for y in range(h):
+        for x in range(w):
+            nx, ny = (x + 0.5 - cx) / (rx * 0.38), (y + 0.5 - (cy - 0.5)) / (ry * 0.48)
+            if nx * nx + ny * ny <= 1.0:
+                P(x, y, PUPIL)
+    # 위 속눈썹: 두껍고 바깥으로 갈수록 내려오는 눈꼬리
+    top = int(cy - ry) - 1
+    for x in range(0, w):
+        thick = 3 if x < w - 4 else 4
+        for t in range(thick):
+            P(x, top + t + (1 if x < 2 else 0), LASH)
+    for t in range(5):  # 바깥 눈꼬리
+        P(w - 1, top + 2 + t, LASH)
+        P(w - 2, top + 3 + t, LASH)
+    for x in range(2, w - 3):  # 속눈썹 아래 그림자 한 줄
+        P(x, top + 3, mix(IRIS_DK, LASH, 0.5))
+    # 아래 속눈썹 (옅게, 바깥쪽 위주)
+    bot = int(cy + ry)
+    for x in range(int(w * 0.35), w - 2):
+        P(x, bot, mix(SKIN, LASH, 0.5))
+    # 하이라이트: 큰 것 (위 안쪽), 작은 것 (아래 바깥)
+    hx, hy = int(cx - rx * 0.55), int(cy - ry * 0.55)
+    for dy in range(4):
+        for dx in range(4):
+            if (dx, dy) not in ((0, 0), (3, 0), (0, 3), (3, 3)):
                 P(hx + dx, hy + dy, WHITE)
-    P(int(cxm) + 2, int(cym) + 3, WHITE)
-    P(int(cxm) + 3, int(cym) + 3, mix(WHITE, IRIS_LT, 0.4))
+    P(int(cx + rx * 0.35), int(cy + ry * 0.45), WHITE)
+    P(int(cx + rx * 0.35) + 1, int(cy + ry * 0.45), WHITE)
+    P(int(cx + rx * 0.35), int(cy + ry * 0.45) + 1, mix(WHITE, IRIS_LT, 0.5))
 
 
 def paint_solid(r, c):
