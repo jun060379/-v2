@@ -90,6 +90,9 @@ public final class LocomotionAnimations {
 		@Override
 		public void setupAnim(AnimationData state) {
 			partial = state.getPartialTick();
+			if (DEBUG_SETUP++ < 3) {
+				AbilitySurvival.LOGGER.info("[이동 확인] setupAnim 호출됨 current={}", current);
+			}
 		}
 
 		/** 한 클립에서 뼈 하나의 값을 out[회전xyz, 위치xyz, 굽힘]에 덮어씀. 그 뼈가 없으면 false */
@@ -122,6 +125,10 @@ public final class LocomotionAnimations {
 		@Override
 		@SuppressWarnings("removal")
 		public void get3DTransform(@NotNull PlayerAnimBone bone) {
+			boolean dbg = DEBUG_CALLS++ < 14;
+			if (dbg) {
+				AbilitySurvival.LOGGER.info("[이동 확인] get3DTransform 호출 bone={} 들어온 회전={}", bone.getName(), bone.rotation);
+			}
 			MotionClips.Clip clip = MotionClips.get(current);
 			if (clip == null) {
 				return;
@@ -147,10 +154,14 @@ public final class LocomotionAnimations {
 			bone.rotation.set(out[0], out[1], out[2]);
 			bone.position.set(out[3], out[4], out[5]);
 			bone.bend = out[6];
+			if (dbg) {
+				AbilitySurvival.LOGGER.info("[이동 확인]   → 넣은 회전={} 위치={} 굽힘={} (w={}, has={})", bone.rotation, bone.position, out[6], w, has);
+			}
 		}
 	}
 
 	private static final Map<Avatar, Layer> LAYERS = new WeakHashMap<>();
+	static int DEBUG_CALLS, DEBUG_SETUP;
 
 	private LocomotionAnimations() {
 	}
