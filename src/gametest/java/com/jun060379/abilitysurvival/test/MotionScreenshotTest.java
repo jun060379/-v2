@@ -72,6 +72,23 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 			context.takeScreenshot("j2_run_jump");
 			context.getInput().releaseKey(options -> options.keySprint);
 			context.getInput().releaseKey(options -> options.keyUp);
+
+			// 검: 꽂은 상태 → 뽑기 → 들고 공격 → 전투 끝나면 꽂기
+			singleplayer.getServer().runCommand("give @a abilitysurvival:jian");
+			context.waitTicks(100);
+			context.takeScreenshot("s1_sheathed");
+			context.getInput().pressKey(options -> options.keyAttack);
+			context.waitTicks(2);
+			context.takeScreenshot("s2_drawing");
+			context.waitTicks(10);
+			context.takeScreenshot("s3_drawn");
+			context.getInput().pressKey(options -> options.keyAttack);
+			context.waitTicks(4);
+			context.takeScreenshot("s4_attack");
+			context.waitTicks(95);
+			context.takeScreenshot("s5_sheathing");
+			context.waitTicks(20);
+			context.takeScreenshot("s6_sheathed_again");
 		}
 	}
 }

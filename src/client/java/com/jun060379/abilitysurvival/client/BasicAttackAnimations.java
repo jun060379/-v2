@@ -27,6 +27,10 @@ public final class BasicAttackAnimations {
 
 	public static void onSwing(AbstractClientPlayer player) {
 		CombatState.mark(player);
+		// 검을 꽂은 채면 첫 동작은 뽑기
+		if (com.jun060379.abilitysurvival.client.gear.SwordState.onSwing(player)) {
+			return;
+		}
 		if (player == Minecraft.getInstance().player) {
 			Chosik c = ComboController.nextStep();
 			if (c != null) {

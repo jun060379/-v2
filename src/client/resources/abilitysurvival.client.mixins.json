@@ -5,7 +5,8 @@
 	"client": [
 		"LivingEntitySwingMixin",
 		"MinecraftAttackMixin",
-		"MinecraftInvoker"
+		"MinecraftInvoker",
+		"ItemInHandLayerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -48,6 +48,10 @@ public final class ComboController {
 
 	/** 공격 입력이 들어왔을 때 지금 실행해도 되는지. 안 되면 선입력으로 저장한다. */
 	public static boolean allowAttack() {
+		var me = Minecraft.getInstance().player;
+		if (me != null && com.jun060379.abilitysurvival.client.gear.SwordState.busy(me)) {
+			return false;
+		}
 		if (bypass || current == null || elapsed() >= linkAt) {
 			return true;
 		}

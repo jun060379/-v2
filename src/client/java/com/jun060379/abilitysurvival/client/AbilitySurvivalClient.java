@@ -52,6 +52,14 @@ public class AbilitySurvivalClient implements ClientModInitializer {
 		LocomotionAnimations.init();
 		ClientTickEvents.END_CLIENT_TICK.register(LocomotionAnimations::clientTick);
 		SkillAnimations.init();
+		ClientTickEvents.END_CLIENT_TICK.register(com.jun060379.abilitysurvival.client.gear.SwordState::clientTick);
+		// 허리 검집
+		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register(
+				(type, renderer, helper, context) -> {
+					if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
+						helper.register(new com.jun060379.abilitysurvival.client.gear.ScabbardLayer(avatar));
+					}
+				});
 		ClientTickEvents.END_CLIENT_TICK.register(ComboController::clientTick);
 		// 맞힌 순간 히트스톱 (내 캐릭터, 클라이언트 쪽에서만)
 		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
