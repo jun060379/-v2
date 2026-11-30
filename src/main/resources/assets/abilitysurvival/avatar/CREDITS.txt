@@ -2,5 +2,5 @@ combo_f — 두 Yes Steve Model 모델을 합친 소체
 몸: 白夕 (097) — 제작 MicroCraft (https://space.bilibili.com/701974112), CC BY-NC-SA 4.0
 머리·손: 卡塞尔学院-夏弥 (125) — 제작 Cc纸盒 (https://space.bilibili.com/1494015242), CC0
 변경: 097 의 모자·코트·치마·지팡이·머리·얼굴·장식을 떼고 몸 텍스처를 살색+이너웨어로 다시 칠하고 기본 자세로 되돌림,
-125 의 머리(선글라스 제외)와 손을 붙이고(머리 1.02배, 목 0.6 늘림), 골반·허리·허벅지·종아리를 새로 쌓고 몸통을 흉곽·허리·골반으로 나눠 C형 배치(기울기)를 줌 장갑을 살색으로 칠함.
+125 의 머리(선글라스 제외)와 손을 붙이고(머리 1.02배, 목 0.6 늘림) 장갑을 살색으로 칠함.
 이 모델(combo_f.json, textures/avatar/combo_f.png)은 CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/) 으로 배포됨. 비상업 용도로만.
