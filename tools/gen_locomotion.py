@@ -151,7 +151,7 @@ run_jump = [
 # 검 전투 대기 (삼재검법): 오른발 앞, 칼끝 겨눔, 왼손 검지 가슴 앞
 _LEFT, _ = two_hand([-45, 0, -45], 5)
 SWORD_GUARD = {   # 양손 쥐기 (gen_sword.py 의 SWORD_READY 와 같음)
-    "right_item": {"rot": [30, 0, 0]},
+    "right_item": {"rot": [20, 0, 0]},
     "body": {"rot": [0, -10, 0]}, "torso": {"rot": [0, -4, 0]},
     "right_arm": {"rot": [-45, 0, -45], "pos": [0, 0, 0], "bend": 5},
     "left_arm": {**_LEFT, "pos": [0, 0, 0]},

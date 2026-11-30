@@ -33,10 +33,12 @@ sheathe = [
 ]
 
 # ---- 삼재검법 (三才劍法), 양손 쥐기: 검은 오른손, 왼손은 매 장면 오른손 옆 손잡이에 붙임 (motionlib.two_hand 로 왼팔 자동 계산)
-# 손목(right_item) X: + 면 칼끝이 내려감, - 면 올라감 (게임 화면으로 확인). 30 정도면 앞을 겨눔
+# 손목(right_item) X: + 면 칼끝이 내려감, - 면 올라감. Y·Z 는 칼날 축으로 굴리는 것이라 거의 차이 없음.
+# 양손 대기 팔([-45,0,-45])에서 실측: 0 = 대각선 위, 30 = 정면에서 살짝 아래 → 20 이 정면 겨눔
 from motionlib import two_hand
 
-WRIST = {"rot": [30, 0, 0]}
+WRIST = {"rot": [20, 0, 0]}
+WRIST_THRUST = {"rot": [25, 0, 0]}
 
 
 def grip(right_rot, fold, wrist=None):
@@ -80,7 +82,7 @@ thrust = [
     (0.00, SWORD_READY),
     (0.18, {"body": {"rot": [-5, L(10), 0]}, **grip([15, 0, -40], 80),
             "right_leg": {"rot": [-10, 0, 3], "bend": 35}, "left_leg": {"rot": [15, 0, -3], "bend": 35}}),
-    (0.28, {"body": {"rot": [16, R(12), 0]}, **grip([-55, 0, -40], 0),
+    (0.28, {"body": {"rot": [16, R(12), 0]}, **grip([-55, 0, -40], 0, WRIST_THRUST),
             "right_leg": {"rot": [-38, 0, 3], "bend": 55}, "left_leg": {"rot": [30, 0, -3], "bend": 5}}),
     (0.38, {"body": {"rot": [18, R(14), 0]}}),
     (0.70, SWORD_READY),
