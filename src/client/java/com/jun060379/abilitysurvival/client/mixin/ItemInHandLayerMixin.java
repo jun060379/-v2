@@ -19,14 +19,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(ItemInHandLayer.class)
 public abstract class ItemInHandLayerMixin {
-	/** 지금 그리는 손 아이템에 적용할 칼날 굴림(도). 0 이면 없음 */
-	public static final ThreadLocal<Float> ROLL = ThreadLocal.withInitial(() -> 0f);
+
 	@Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true, require = 0)
 	private void abilitysurvival$hideSheathed(ArmedEntityRenderState state,
 			net.minecraft.client.renderer.item.ItemStackRenderState itemState, ItemStack stack,
 			net.minecraft.world.entity.HumanoidArm arm, com.mojang.blaze3d.vertex.PoseStack poseStack,
 			net.minecraft.client.renderer.SubmitNodeCollector collector, int light, CallbackInfo ci) {
-		ROLL.set(0f);
+		com.jun060379.abilitysurvival.client.gear.HeldRoll.ROLL.set(0f);
 		if (!stack.is(ModItems.JIAN) || !(state instanceof AvatarRenderState avatar)) {
 			return;
 		}
@@ -38,7 +37,7 @@ public abstract class ItemInHandLayerMixin {
 				return;
 			}
 			if (arm == net.minecraft.world.entity.HumanoidArm.RIGHT) {
-				ROLL.set(SwordState.rollOf(p, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false)));
+				com.jun060379.abilitysurvival.client.gear.HeldRoll.ROLL.set(SwordState.rollOf(p, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false)));
 			}
 		}
 	}
@@ -48,6 +47,6 @@ public abstract class ItemInHandLayerMixin {
 			net.minecraft.client.renderer.item.ItemStackRenderState itemState, ItemStack stack,
 			net.minecraft.world.entity.HumanoidArm arm, com.mojang.blaze3d.vertex.PoseStack poseStack,
 			net.minecraft.client.renderer.SubmitNodeCollector collector, int light, CallbackInfo ci) {
-		ROLL.set(0f);
+		com.jun060379.abilitysurvival.client.gear.HeldRoll.ROLL.set(0f);
 	}
 }

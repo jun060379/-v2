@@ -16,16 +16,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(ItemStackRenderState.class)
 public abstract class ItemStackRenderStateMixin {
-	private static final Vector3f BLADE_AXIS = new Quaternionf()
+	@org.spongepowered.asm.mixin.Unique
+	private static final Vector3f ABILITYSURVIVAL$BLADE_AXIS = new Quaternionf()
 			.rotationXYZ(0f, (float) Math.toRadians(-90), (float) Math.toRadians(55))
 			.transform(new Vector3f(0.70710677f, 0.70710677f, 0f));
 
 	@Inject(method = "submit", at = @At("HEAD"), require = 0)
 	private void abilitysurvival$roll(PoseStack poseStack, SubmitNodeCollector collector, int light, int overlay,
 			int outline, CallbackInfo ci) {
-		float deg = ItemInHandLayerMixin.ROLL.get();
+		float deg = com.jun060379.abilitysurvival.client.gear.HeldRoll.ROLL.get();
 		if (deg != 0f) {
-			poseStack.mulPose(new Quaternionf().rotationAxis((float) Math.toRadians(deg), BLADE_AXIS));
+			poseStack.mulPose(new Quaternionf().rotationAxis((float) Math.toRadians(deg), ABILITYSURVIVAL$BLADE_AXIS));
 		}
 	}
 }
