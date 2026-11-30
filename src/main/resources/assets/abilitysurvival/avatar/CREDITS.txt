@@ -10,3 +10,4 @@ fox_f — 술여우(Wine Fox / 酒狐, Yes Steve Model 기본 모델)를 고친 
 원작 출처: https://github.com/Elaina69/Yes-Steve-Model-Repo (Unknown/wine_fox - 女仆.zip)
 변경: 귀·꼬리·치마를 떼고, 다리를 1.1배로 늘림(위쪽은 그만큼 올림), 골반 윗단을 넓히고, 속바지 다리선을 V자(안쪽이 더 내려옴)로 다시 짬. 메이드복(앞치마·소매·옷깃·리본·신발)을 떼고 속옷 차림 소체로 바꿈(텍스처 빈 칸에 살색 두 칸 추가).
 라이선스: CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). 비상업 용도로만.
+  (2026-11-30) fox_f 몸통·팔은 combo_f의 097 몸통·팔(MicroCraft, CC BY-NC-SA 4.0)과 125 손(Cc纸盒, CC0)으로 바꿔 끼움. 097 텍스처는 fox_f.png 아래쪽(256px 아래)에 붙임.
