@@ -4,3 +4,10 @@ wine_fox (Wine Fox / 酒狐) — Yes Steve Model 기본 모델
 라이선스: CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
 이 저장소에서는 아바타 로더 테스트(스크린샷)용으로만 쓰며, 모드 jar 에는 들어가지 않음.
 tools/ysm_import.py 로 idle 첫 프레임을 구워 넣고 숨김 뼈를 뺀 것 외에 내용은 바꾸지 않음.
+
+combo_a / combo_b — 두 YSM 모델을 합친 시험용 소체
+몸: 白夕 (097) — 제작 MicroCraft (https://space.bilibili.com/701974112), CC BY-NC-SA 4.0
+머리·손: 卡塞尔学院-夏弥 (125) — 제작 Cc纸盒 (https://space.bilibili.com/1494015242), CC0
+변경: 097 의 모자·코트·치마·지팡이·머리·얼굴·장식을 떼고 몸 텍스처를 살색+이너웨어로 다시 칠함,
+125 의 머리(선글라스 제외)와 손을 붙이고 장갑을 살색으로 칠함. 결과물도 CC BY-NC-SA 4.0.
+아바타 로더 테스트(스크린샷)용으로만 쓰며, 모드 jar 에는 들어가지 않음.
