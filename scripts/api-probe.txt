@@ -1,6 +1,7 @@
-list:net/minecraft/client/gui/
-net.minecraft.client.gui.screens.Screen render|init|Renderable|onClose|isPause|extract|keyPressed|mouseClicked|protected .*\(
-net.minecraft.client.gui.components.Button builder|public static|create
-net.minecraft.client.KeyMapping public
-flist:keybind
-flist:keymapping
+net.minecraft.client.gui.GuiGraphicsExtractor text|String|fill|centered
+net.minecraft.client.gui.components.Button$Builder public
+net.minecraft.client.KeyMapping$Category public
+net.minecraft.client.gui.components.AbstractWidget setMessage|active|visible|public void set
+fabric:net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
+net.minecraft.client.gui.components.Tooltip public static
+net.minecraft.client.gui.screens.Screen font|width|height|minecraft
