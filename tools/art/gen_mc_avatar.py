@@ -5,6 +5,11 @@
 import json, sys
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'src/main/resources/assets/abilitysurvival/avatar/mc_f.json'
+# 비율 (기본 = 바닐라). 길이: 흉곽·허리·골반, 허벅지·정강이 / 반폭: 흉곽·허리·골반 / 허벅지 위·아래 폭
+P = dict(chestL=5, waistL=3, pelvisL=4, thighL=6, shinL=6, chest=4.0, waist=3.5, pelvis=4.1, depth=4.0,
+         thighTop=4.0, thighLow=4.0, shin=4.0, legGap=0.0, boot=0.0, bootL=2.0, hair=0.5)
+for a in sys.argv[2:]:
+    k, v = a.split('='); P[k] = float(v)
 
 
 def seg(origin, size, uv, dims, r0, r1, top, bottom, inflate=0.0):
@@ -46,24 +51,41 @@ def bone(name, parent, pivot, cubes):
 BODY = (8, 12, 4)
 bone('Root', None, (0, 0, 0), [])
 bone('AllBody', 'Root', (0, 0, 0), [])
-# 몸통 3마디: 흉곽(0~5행) / 허리(5~8행, 살짝 좁게) / 골반(8~12행)
-bone('Pelvis', 'AllBody', (0, 12, 0), part(-4.1, 4.1, 12, 16, -2.05, 2.05, (16, 16), (16, 32), BODY, 8, 12, False, True))
-bone('Waist', 'AllBody', (0, 16, 0), part(-3.5, 3.5, 16, 19, -1.85, 1.85, (16, 16), (16, 32), BODY, 5, 8, False, False))
-bone('UpperBody', 'AllBody', (0, 24, 0), part(-4, 4, 19, 24, -2, 2, (16, 16), (16, 32), BODY, 0, 5, True, False))
+# 몸통 3마디: 흉곽(0~5행) / 허리(5~8행) / 골반(8~12행)
+L = P['thighL'] + P['shinL']
+yP0 = L; yP1 = L + P['pelvisL']; yW1 = yP1 + P['waistL']; yC1 = yW1 + P['chestL']
+dz = P['depth'] / 2
+bone('Pelvis', 'AllBody', (0, yP0, 0), part(-P['pelvis'], P['pelvis'], yP0, yP1, -dz - 0.05, dz + 0.05, (16, 16), (16, 32), BODY, 8, 12, False, True))
+bone('Waist', 'AllBody', (0, yP1, 0), part(-P['waist'], P['waist'], yP1, yW1, -dz + 0.15, dz - 0.15, (16, 16), (16, 32), BODY, 5, 8, False, False))
+bone('UpperBody', 'AllBody', (0, yC1, 0), part(-P['chest'], P['chest'], yW1, yC1, -dz, dz, (16, 16), (16, 32), BODY, 0, 5, True, False))
+Y = yC1 - 24
 # 머리
-bone('Head', 'UpperBody', (0, 24, 0), part(-4, 4, 24, 32, -4, 4, (0, 0), (32, 0), (8, 8, 8), 0, 8, True, True, 0.5))
+bone('Head', 'UpperBody', (0, 24 + Y, 0), part(-4, 4, 24 + Y, 32 + Y, -4, 4, (0, 0), (32, 0), (8, 8, 8), 0, 8, True, True, P['hair']))
 # 팔 (슬림 3px): 위팔 0~6행 / 아래팔 6~12행, 팔꿈치에서 꺾임
 ARM = (3, 12, 4)
 for nm, sx, uv, ouv in (('Right', -1, (40, 16), (40, 32)), ('Left', 1, (32, 48), (48, 48))):
-    x0, x1 = (-7, -4) if sx < 0 else (4, 7)
-    bone(nm + 'Arm', 'UpperBody', (sx * 5, 21.5, 0), part(x0, x1, 17.5, 23.5, -2, 2, uv, ouv, ARM, 0, 6, True, False))
-    bone(nm + 'ForeArm', nm + 'Arm', (sx * 5, 17.5, 0), part(x0, x1, 11.5, 17.5, -2, 2, uv, ouv, ARM, 6, 12, False, True))
+    c = P['chest']; ax = c + 1.5
+    x0, x1 = (-c - 3, -c) if sx < 0 else (c, c + 3)
+    ad = min(2.0, dz)
+    bone(nm + 'Arm', 'UpperBody', (sx * ax, 21.5 + Y, 0), part(x0, x1, 17.5 + Y, 23.5 + Y, -ad, ad, uv, ouv, ARM, 0, 6, True, False))
+    bone(nm + 'ForeArm', nm + 'Arm', (sx * ax, 17.5 + Y, 0), part(x0, x1, 11.5 + Y, 17.5 + Y, -ad, ad, uv, ouv, ARM, 6, 12, False, True))
 # 다리: 허벅지 0~6행 / 정강이 6~12행, 무릎에서 꺾임
 LEG = (4, 12, 4)
 for nm, sx, uv, ouv in (('Right', -1, (0, 16), (0, 32)), ('Left', 1, (16, 48), (0, 48))):
-    x0, x1 = (-3.9, 0.1) if sx < 0 else (-0.1, 3.9)
-    bone(nm + 'Leg', 'AllBody', (sx * 1.9, 12, 0), part(x0, x1, 6, 12, -2, 2, uv, ouv, LEG, 0, 6, True, False))
-    bone(nm + 'LowerLeg', nm + 'Leg', (sx * 1.9, 6, 0), part(x0, x1, 0, 6, -2, 2, uv, ouv, LEG, 6, 12, False, True))
+    cx = sx * (P['pelvis'] - P['thighTop'] / 2 + P['legGap'])  # 허벅지 바깥선 = 골반 바깥선
+    kx = sx * (1.9 + P['legGap'])
+    tL, sL = P['thighL'], P['shinL']
+    def cols(c, w): return (c - w / 2, c + w / 2)
+    t0 = cols(cx, P['thighTop']); t1 = cols((cx + kx) / 2, (P['thighTop'] + P['thighLow']) / 2); sh = cols(kx, P['shin'])
+    cubes = part(t0[0], t0[1], sL + tL / 2, sL + tL, -2.1, 2.1, uv, ouv, LEG, 0, 3, True, False)
+    cubes += part(t1[0], t1[1], sL, sL + tL / 2, -2.0, 2.0, uv, ouv, LEG, 3, 6, False, False)
+    bone(nm + 'Leg', 'AllBody', (kx, L, 0), cubes)
+    low = part(sh[0], sh[1], 0, sL, -2, 2, uv, ouv, LEG, 6, 12, False, True)
+    if P['boot'] > 0:  # 신발: 정강이 아래 몇 행을 굵게 (스킨의 발 부분 무늬 그대로)
+        b0 = cols(kx, P['shin'] + P['boot'])
+        bl = P['bootL']; rows = 12 * 0 + 12 - max(1, round(6 * bl / sL))
+        low += [seg([b0[0], 0, -2 - P['boot'] / 2 - 0.4], [b0[1] - b0[0], bl, 4 + P['boot'] + 0.4], uv, LEG, rows, 12, True, True)]
+    bone(nm + 'LowerLeg', nm + 'Leg', (kx, sL, 0), low)
 
 doc = {'format_version': '1.12.0',
        'minecraft:geometry': [{'description': {'identifier': 'geometry.mc_f', 'texture_width': 64, 'texture_height': 64}, 'bones': B}],
