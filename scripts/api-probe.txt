@@ -1,4 +1,6 @@
-flist:client/gametest/v1/context
-fabric:net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext
-fabric:net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
-fabric:net.fabricmc.fabric.api.client.gametest.v1.TestInput
+net.minecraft.client.renderer.entity.state.AvatarRenderState public
+net.minecraft.client.renderer.entity.state.ArmedEntityRenderState public
+net.minecraft.client.renderer.entity.state.EntityRenderState public
+net.minecraft.client.renderer.entity.layers.ItemInHandLayer submit|protected|public
+net.minecraft.world.item.Items registerItem
+net.minecraft.world.item.Item$Properties setId|stacksTo|attributes|sword|durability
