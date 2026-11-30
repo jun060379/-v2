@@ -131,9 +131,6 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 			context.takeScreenshot("k3_thrust");
 			context.waitTicks(25);
 			context.takeScreenshot("k4_sword_guard");
-			orbit(context, singleplayer, "m7_guard45", 45);
-			orbit(context, singleplayer, "m8_guard_side", 90);
-			endOrbit(context, singleplayer);
 			context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_R);
 			context.waitTicks(3);
 			context.takeScreenshot("k5_stance_key");
@@ -141,47 +138,44 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 		}
 	}
 
-	/** 플레이어 주변 yaw 각도(0=정면)에서 가슴 높이로 플레이어를 보는 샷. 카메라는 투명 갑옷 거치대 */
+	/**
+	 * 외형 확인 샷: 플레이어 앞 2.6블록에 마네킹(같은 몸 렌더러)을 세우고 yaw 만큼 돌려서 1인칭으로 찍는다.
+	 * (카메라를 다른 엔티티로 옮기면 마크가 내 캐릭터를 아예 안 그려서 이 방식을 씀)
+	 */
 	private static void orbit(ClientGameTestContext context, TestSingleplayerContext sp, String name, int yaw) {
-		sp.getServer().runCommand("kill @e[type=armor_stand]");
-		// 서버에 절대 좌표·각도로 소환 (클라이언트에서 돌리면 서버 값으로 되돌아감)
-		double[] p = context.computeOnClient(mc -> new double[] {mc.player.getX(), mc.player.getY(), mc.player.getZ(),
-				mc.player.getYRot()});
-		double a = Math.toRadians(p[3] + yaw);
-		double x = p[0] - Math.sin(a) * 2.4;
-		double z = p[2] + Math.cos(a) * 2.4;
-		double y = p[1] + 1.0;
-		float look = (float) (p[3] + yaw + 180.0);
+		sp.getServer().runCommand("kill @e[type=minecraft:mannequin]");
+		sp.getServer().runCommand("tp @p ~ ~ ~ 0 18");
+		context.waitTicks(2);
+		double[] p = context.computeOnClient(mc -> new double[] {mc.player.getX(), mc.player.getY(), mc.player.getZ()});
+		float face = 180f + yaw; // 180 = 플레이어를 바라봄 (정면)
 		sp.getServer().runCommand(String.format(java.util.Locale.ROOT,
-				"summon armor_stand %.3f %.3f %.3f {Invisible:1b,NoGravity:1b,Marker:1b,Rotation:[%.2ff,3.0f]}", x, y, z,
-				look));
-		context.waitTicks(4);
+				"summon minecraft:mannequin %.3f %.3f %.3f {Rotation:[%.1ff,0f],hide_description:1b,immovable:1b}", p[0],
+				p[1], p[2] + 2.6, face));
 		context.runOnClient(mc -> {
-			for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
-				if (e instanceof net.minecraft.world.entity.decoration.ArmorStand) {
-					mc.setCameraEntity(e);
-				}
-			}
 			mc.options.setCameraType(CameraType.FIRST_PERSON);
 			mc.options.hideGui = true;
 		});
-		context.waitTicks(3);
+		context.waitTicks(6);
 		context.runOnClient(mc -> {
-			var cam = mc.getCameraEntity();
-			System.out.println("[ORBIT] " + name + " cam=" + cam + " camYaw=" + cam.getYRot() + " camPitch=" + cam.getXRot()
-					+ " player=" + mc.player.position() + " playerYaw=" + mc.player.getYRot() + " body="
-					+ mc.player.yBodyRot + " camPos=" + cam.position() + " type=" + mc.options.getCameraType());
+			int n = 0;
+			for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+				if (!(e instanceof net.minecraft.client.player.LocalPlayer)) {
+					n++;
+					System.out.println("[ORBIT] " + name + " entity=" + e + " yaw=" + e.getYRot());
+				}
+			}
+			System.out.println("[ORBIT] " + name + " others=" + n + " player=" + mc.player.position());
 		});
 		context.takeScreenshot(name);
 	}
 
 	private static void endOrbit(ClientGameTestContext context, TestSingleplayerContext sp) {
 		context.runOnClient(mc -> {
-			mc.setCameraEntity(mc.player);
 			mc.options.hideGui = false;
 			mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
 		});
-		sp.getServer().runCommand("kill @e[type=armor_stand]");
+		sp.getServer().runCommand("kill @e[type=minecraft:mannequin]");
+		sp.getServer().runCommand("tp @p ~ ~ ~ 0 0");
 		context.waitTicks(2);
 	}
 
