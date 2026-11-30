@@ -166,6 +166,12 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 			mc.options.hideGui = true;
 		});
 		context.waitTicks(3);
+		context.runOnClient(mc -> {
+			var cam = mc.getCameraEntity();
+			System.out.println("[ORBIT] " + name + " cam=" + cam + " camYaw=" + cam.getYRot() + " camPitch=" + cam.getXRot()
+					+ " player=" + mc.player.position() + " playerYaw=" + mc.player.getYRot() + " body="
+					+ mc.player.yBodyRot + " camPos=" + cam.position() + " type=" + mc.options.getCameraType());
+		});
 		context.takeScreenshot(name);
 	}
 
