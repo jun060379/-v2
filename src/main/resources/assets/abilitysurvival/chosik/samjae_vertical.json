@@ -1,0 +1,30 @@
+{
+ "name": "세로베기 (천)",
+ "stance": "samjae",
+ "slots": [
+  "basic"
+ ],
+ "attack": "vertical",
+ "animation": "abilitysurvival:samjae_vertical",
+ "length": 12,
+ "link": 9,
+ "strike": 5,
+ "moves": [
+  {
+   "at": 4,
+   "push": 0.12
+  }
+ ],
+ "start": {
+  "side": "weapon",
+  "height": "high",
+  "lean": "center",
+  "twist": "left"
+ },
+ "end": {
+  "side": "weapon",
+  "height": "low",
+  "lean": "front",
+  "twist": "right"
+ }
+}

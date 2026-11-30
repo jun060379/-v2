@@ -6,7 +6,9 @@ package com.jun060379.abilitysurvival.client.chosik;
  *
  * @param id        파일 이름 (확장자 없이)
  * @param name      화면에 보일 이름
- * @param slot      들어갈 수 있는 칸 종류
+ * @param stance    소속 자세 (stance/*.json 의 id)
+ * @param slots     들어갈 수 있는 칸 종류 (여러 개 가능)
+ * @param attack    공격 종류 (vertical/horizontal/thrust/strike) — 나중에 파훼·패링 규칙에 씀
  * @param animation 재생할 모션 ID
  * @param length    모션 전체 길이
  * @param link      다음 초식으로 이어칠 수 있는 시점 (상성에 따라 앞뒤로 조정됨)
@@ -15,8 +17,12 @@ package com.jun060379.abilitysurvival.client.chosik;
  * @param start     시작 자세
  * @param end       끝 자세
  */
-public record Chosik(String id, String name, SlotType slot, String animation, int length, int link, int strike,
+public record Chosik(String id, String name, String stance, java.util.Set<SlotType> slots, String attack, String animation, int length, int link, int strike,
 		java.util.List<Move> moves, Form start, Form end) {
+
+	public boolean fits(SlotType type) {
+		return slots.contains(type);
+	}
 
 	/** at 틱에 바라보는 방향으로 push만큼 밀림 (음수면 뒤로) */
 	public record Move(int at, double push) {

@@ -1,0 +1,12 @@
+{
+ "name": "삼재검법",
+ "weapon": "sword",
+ "guard_idle": "loco_sword_guard_idle",
+ "guard_walk": "loco_sword_guard_walk",
+ "defaults": [
+  "samjae_vertical",
+  "samjae_horizontal",
+  "samjae_thrust",
+  null
+ ]
+}

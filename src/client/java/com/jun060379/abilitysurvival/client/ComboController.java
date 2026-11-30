@@ -60,7 +60,17 @@ public final class ComboController {
 	}
 
 	/** 내 캐릭터가 휘두를 때 다음 초식을 고른다. 구성이 비어 있으면 null. */
+	private static String lastStance;
+
 	public static Chosik nextStep() {
+		// 자세(무기)가 바뀌었으면 콤보를 처음부터
+		var st = com.jun060379.abilitysurvival.client.chosik.ComboLoadout.stance();
+		String sid = st == null ? null : st.id();
+		if (!java.util.Objects.equals(sid, lastStance)) {
+			lastStance = sid;
+			current = null;
+			index = -1;
+		}
 		List<Chosik> seq = ComboLoadout.sequence();
 		if (seq.isEmpty()) {
 			current = null;

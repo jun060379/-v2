@@ -89,6 +89,26 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 			context.takeScreenshot("s5_sheathing");
 			context.waitTicks(20);
 			context.takeScreenshot("s6_sheathed_again");
+
+			// 삼재검법: 뽑고 → 세로베기 → 가로베기 → 찌르기 (각 타격 순간) → 검 전투 대기 → R 키 자세 전환
+			context.getInput().pressKey(options -> options.keyAttack);
+			context.waitTicks(12);
+			context.getInput().pressKey(options -> options.keyAttack);
+			context.waitTicks(5);
+			context.takeScreenshot("k1_vertical");
+			context.waitTicks(5);
+			context.getInput().pressKey(options -> options.keyAttack);
+			context.waitTicks(5);
+			context.takeScreenshot("k2_horizontal");
+			context.waitTicks(5);
+			context.getInput().pressKey(options -> options.keyAttack);
+			context.waitTicks(6);
+			context.takeScreenshot("k3_thrust");
+			context.waitTicks(25);
+			context.takeScreenshot("k4_sword_guard");
+			context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_R);
+			context.waitTicks(3);
+			context.takeScreenshot("k5_stance_key");
 		}
 	}
 }

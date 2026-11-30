@@ -42,7 +42,8 @@ public final class Synergy {
 		Chosik.Form a = prev.end();
 		Chosik.Form b = next.start();
 		List<String> problems = new ArrayList<>();
-		if (a.side().equals(b.side()) && !a.side().equals("both")) {
+		// 무기 초식은 side 를 "weapon" 으로 둬서 같은 손 규칙을 쓰지 않는다 (검은 늘 오른손)
+		if (a.side().equals(b.side()) && !a.side().equals("both") && !a.side().equals("weapon")) {
 			problems.add("같은 쪽 손발 연속");
 		}
 		if (!a.twist().equals(b.twist())) {

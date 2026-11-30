@@ -1,0 +1,30 @@
+{
+ "name": "가로베기 (지)",
+ "stance": "samjae",
+ "slots": [
+  "basic"
+ ],
+ "attack": "horizontal",
+ "animation": "abilitysurvival:samjae_horizontal",
+ "length": 12,
+ "link": 9,
+ "strike": 5,
+ "moves": [
+  {
+   "at": 3,
+   "push": 0.08
+  }
+ ],
+ "start": {
+  "side": "weapon",
+  "height": "mid",
+  "lean": "front",
+  "twist": "right"
+ },
+ "end": {
+  "side": "weapon",
+  "height": "mid",
+  "lean": "center",
+  "twist": "left"
+ }
+}

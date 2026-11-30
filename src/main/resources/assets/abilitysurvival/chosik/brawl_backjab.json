@@ -22,5 +22,7 @@
   "height": "mid",
   "lean": "back",
   "twist": "left"
- }
+ },
+ "stance": "brawl",
+ "attack": "strike"
 }

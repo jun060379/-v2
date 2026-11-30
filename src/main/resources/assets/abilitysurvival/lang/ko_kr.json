@@ -1,5 +1,6 @@
 {
 	"key.category.abilitysurvival.main": "Ability Survival",
 	"key.abilitysurvival.combo": "초식 조합 열기",
-	"item.abilitysurvival.jian": "직검"
+	"item.abilitysurvival.jian": "직검",
+	"key.abilitysurvival.stance": "자세 바꾸기"
 }

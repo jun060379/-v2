@@ -49,7 +49,11 @@ public class ComboScreen extends Screen {
 		if (slot > 0) {
 			options.add(null);
 		}
-		for (Chosik c : ChosikRegistry.forSlot(ComboLoadout.SLOTS[slot])) {
+		Stance st = ComboLoadout.stance();
+		if (st == null) {
+			return;
+		}
+		for (Chosik c : ChosikRegistry.forSlot(st.id(), ComboLoadout.SLOTS[slot])) {
 			options.add(c.id());
 		}
 		if (options.isEmpty()) {
@@ -66,7 +70,9 @@ public class ComboScreen extends Screen {
 		super.extractRenderState(g, mouseX, mouseY, partialTick);
 		int w = Math.min(200, this.width - 40);
 		int x = (this.width - w) / 2;
-		g.centeredText(this.font, this.title, this.width / 2, top() - 18, 0xFFFFFFFF);
+		Stance st = ComboLoadout.stance();
+		g.centeredText(this.font, Component.literal("초식 조합 — " + (st == null ? "자세 없음" : st.name())),
+				this.width / 2, top() - 18, 0xFFFFFFFF);
 		for (int i = 0; i < 4; i++) {
 			int y = top() + i * ROW;
 			g.text(this.font, (i + 1) + "타 · " + ComboLoadout.SLOTS[i].label, x, y, 0xFFB0B0B0);

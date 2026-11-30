@@ -148,6 +148,25 @@ run_jump = [
     (0.30, {}),
 ]
 
+# 검 전투 대기 (삼재검법): 오른발 앞, 칼끝 겨눔, 왼손 검지 가슴 앞
+SWORD_GUARD = {
+    "body": {"rot": [0, -15, 0]}, "torso": {"rot": [0, -5, 0]},
+    "right_arm": {"rot": [-35, 0, 2], "pos": [0, 0, 0], "bend": 5},
+    "left_arm": {"rot": [-50, 0, 15], "pos": [0, 0, 0], "bend": 100},
+    "right_leg": {"rot": [-18, 0, 3], "bend": 20},
+    "left_leg": {"rot": [15, 0, -3], "bend": 25},
+}
+sword_guard_idle = [
+    (0.0, SWORD_GUARD),
+    (0.6, {"right_arm": {"rot": [-37, 0, 2], "bend": 7}, "left_arm": {"rot": [-52, 0, 15], "bend": 104},
+           "right_leg": {"rot": [-18, 0, 3], "bend": 26}, "left_leg": {"rot": [15, 0, -3], "bend": 31}}),
+    (1.2, SWORD_GUARD),
+]
+sg_contact = {**SWORD_GUARD, "right_leg": {"rot": [-24, 0, 3], "bend": 22}, "left_leg": {"rot": [18, 0, -3], "bend": 24}}
+sg_pass = {"right_leg": {"rot": [-6, 0, 3], "bend": 26}, "left_leg": {"rot": [2, 0, -3], "bend": 45}}
+sg_contact2 = {"right_leg": {"rot": [-10, 0, 3], "bend": 22}, "left_leg": {"rot": [8, 0, -3], "bend": 24}}
+sg_pass2 = {"right_leg": {"rot": [-20, 0, 3], "bend": 45}, "left_leg": {"rot": [12, 0, -3], "bend": 26}}
+
 write(sys.argv[1] if len(sys.argv) > 1 else OUT, {
     "loco_idle": build(idle, 3.0, loop=True),
     "loco_walk": build(cycle(walk_contact, walk_pass, 0.56), 0.56, loop=True),
@@ -155,6 +174,8 @@ write(sys.argv[1] if len(sys.argv) > 1 else OUT, {
     "loco_crouch_idle": build(crouch_idle, 3.0, loop=True),
     "loco_crouch_walk": build(cycle(crouch_contact, crouch_pass, 1.0), 1.0, loop=True),
     "loco_stop": build(stop, 0.55),
+    "loco_sword_guard_idle": build(sword_guard_idle, 1.2, loop=True),
+    "loco_sword_guard_walk": build([(0.0, sg_contact), (0.14, sg_pass), (0.28, sg_contact2), (0.42, sg_pass2), (0.56, sg_contact)], 0.56, loop=True),
     "loco_jump": build(jump, 0.30),
     "loco_run_jump": build(run_jump, 0.30),
     "loco_guard_idle": build(guard_idle, 1.0, loop=True),

@@ -22,5 +22,7 @@
   "height": "high",
   "lean": "center",
   "twist": "right"
- }
+ },
+ "stance": "brawl",
+ "attack": "horizontal"
 }

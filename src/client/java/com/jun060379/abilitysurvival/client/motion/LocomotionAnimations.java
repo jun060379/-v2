@@ -188,13 +188,17 @@ public final class LocomotionAnimations {
 			return moving ? "loco_crouch_walk" : "loco_crouch_idle";
 		}
 		boolean combat = CombatState.inCombat(p);
+		// 전투 대기·걸음은 지금 자세(무기·검법)의 것
+		var stance = com.jun060379.abilitysurvival.client.chosik.StanceManager.current(p);
+		String guardIdle = stance != null ? stance.guardIdle() : "loco_guard_idle";
+		String guardWalk = stance != null ? stance.guardWalk() : "loco_guard_walk";
 		if (!moving) {
-			return combat ? "loco_guard_idle" : "loco_idle";
+			return combat ? guardIdle : "loco_idle";
 		}
 		if (p.isSprinting() || speed > 0.27) {
 			return "loco_run";
 		}
-		return combat ? "loco_guard_walk" : "loco_walk";
+		return combat ? guardWalk : "loco_walk";
 	}
 
 	private static float playSpeed(String anim, double speed) {
@@ -202,7 +206,7 @@ public final class LocomotionAnimations {
 			case "loco_walk" -> WALK_REF;
 			case "loco_run" -> RUN_REF;
 			case "loco_crouch_walk" -> CROUCH_REF;
-			case "loco_guard_walk" -> WALK_REF * 0.8;
+			case "loco_guard_walk", "loco_sword_guard_walk" -> WALK_REF * 0.8;
 			case "loco_jump", "loco_run_jump" -> 0;
 			default -> 0;
 		};

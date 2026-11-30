@@ -36,11 +36,21 @@ public class AbilitySurvivalClient implements ClientModInitializer {
 				new LocomotionTuning());
 		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(AbilitySurvival.id("chosik"),
 				new ChosikRegistry());
+		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(AbilitySurvival.id("stance"),
+				new com.jun060379.abilitysurvival.client.chosik.StanceManager());
 		// 초식 조합 화면 (기본 K)
 		KeyMapping.Category category = KeyMapping.Category.register(AbilitySurvival.id("main"));
 		KeyMapping comboKey = KeyMappingHelper.registerKeyMapping(
 				new KeyMapping("key.abilitysurvival.combo", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, category));
+		// 자세 전환 (기본 R): 같은 무기의 다음 자세로
+		KeyMapping stanceKey = KeyMappingHelper.registerKeyMapping(
+				new KeyMapping("key.abilitysurvival.stance", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, category));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			while (stanceKey.consumeClick()) {
+				if (mc.screen == null) {
+					com.jun060379.abilitysurvival.client.chosik.StanceManager.cycle(mc);
+				}
+			}
 			while (comboKey.consumeClick()) {
 				if (mc.screen == null) {
 					mc.setScreen(new ComboScreen());

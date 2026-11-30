@@ -1,0 +1,31 @@
+{
+ "name": "찌르기 (인)",
+ "stance": "samjae",
+ "slots": [
+  "enhanced",
+  "finisher"
+ ],
+ "attack": "thrust",
+ "animation": "abilitysurvival:samjae_thrust",
+ "length": 14,
+ "link": 11,
+ "strike": 6,
+ "moves": [
+  {
+   "at": 4,
+   "push": 0.32
+  }
+ ],
+ "start": {
+  "side": "weapon",
+  "height": "mid",
+  "lean": "center",
+  "twist": "left"
+ },
+ "end": {
+  "side": "weapon",
+  "height": "mid",
+  "lean": "front",
+  "twist": "right"
+ }
+}

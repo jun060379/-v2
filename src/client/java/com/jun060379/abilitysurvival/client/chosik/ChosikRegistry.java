@@ -22,10 +22,11 @@ public final class ChosikRegistry extends SimplePreparableReloadListener<Map<Str
 		return id == null ? null : all.get(id);
 	}
 
-	public static List<Chosik> forSlot(Chosik.SlotType type) {
+	/** 그 자세의 초식 중 그 칸에 들어갈 수 있는 것 */
+	public static List<Chosik> forSlot(String stance, Chosik.SlotType type) {
 		List<Chosik> list = new ArrayList<>();
 		for (Chosik c : all.values()) {
-			if (c.slot() == type) {
+			if (c.stance().equals(stance) && c.fits(type)) {
 				list.add(c);
 			}
 		}
@@ -59,8 +60,17 @@ public final class ChosikRegistry extends SimplePreparableReloadListener<Map<Str
 			String id = path.substring(path.lastIndexOf('/') + 1, path.length() - 5);
 			try (Reader reader = e.getValue().openAsReader()) {
 				JsonObject j = JsonParser.parseReader(reader).getAsJsonObject();
+				java.util.Set<Chosik.SlotType> slots = java.util.EnumSet.noneOf(Chosik.SlotType.class);
+				if (j.has("slots")) {
+					for (var e2 : j.getAsJsonArray("slots")) {
+						slots.add(Chosik.SlotType.valueOf(e2.getAsString().toUpperCase()));
+					}
+				} else {
+					slots.add(Chosik.SlotType.valueOf(j.get("slot").getAsString().toUpperCase()));
+				}
 				map.put(id, new Chosik(id, j.get("name").getAsString(),
-						Chosik.SlotType.valueOf(j.get("slot").getAsString().toUpperCase()),
+						j.has("stance") ? j.get("stance").getAsString() : "brawl", slots,
+						j.has("attack") ? j.get("attack").getAsString() : "strike",
 						j.get("animation").getAsString(), j.get("length").getAsInt(), j.get("link").getAsInt(),
 						j.get("strike").getAsInt(), moves(j), form(j.getAsJsonObject("start")),
 						form(j.getAsJsonObject("end"))));

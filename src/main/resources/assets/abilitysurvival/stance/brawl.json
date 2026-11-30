@@ -1,0 +1,12 @@
+{
+ "name": "막싸움",
+ "weapon": "unarmed",
+ "guard_idle": "loco_guard_idle",
+ "guard_walk": "loco_guard_walk",
+ "defaults": [
+  "brawl_jab",
+  "brawl_hook",
+  "brawl_uppercut",
+  "brawl_roundhouse"
+ ]
+}

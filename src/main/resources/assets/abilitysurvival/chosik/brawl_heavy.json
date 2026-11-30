@@ -22,5 +22,7 @@
    "at": 6,
    "push": 0.38
   }
- ]
+ ],
+ "stance": "brawl",
+ "attack": "thrust"
 }
