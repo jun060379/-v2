@@ -10,7 +10,9 @@ import com.zigythebird.playeranimcore.easing.EasingType;
 import com.zigythebird.playeranimcore.enums.PlayState;
 import java.util.Map;
 import java.util.WeakHashMap;
+import com.jun060379.abilitysurvival.client.CombatState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Avatar;
@@ -79,10 +81,14 @@ public final class LocomotionAnimations {
 		if (p.isCrouching()) {
 			return moving ? "loco_crouch_walk" : "loco_crouch_idle";
 		}
+		boolean combat = CombatState.inCombat(p);
 		if (!moving) {
-			return "loco_idle";
+			return combat ? "loco_guard_idle" : "loco_idle";
 		}
-		return p.isSprinting() || speed > 0.25 ? "loco_run" : "loco_walk";
+		if (p.isSprinting() || speed > 0.25) {
+			return "loco_run";
+		}
+		return combat ? "loco_guard_walk" : "loco_walk";
 	}
 
 	private static float playSpeed(String anim, double speed) {
@@ -90,6 +96,7 @@ public final class LocomotionAnimations {
 			case "loco_walk" -> WALK_REF;
 			case "loco_run" -> RUN_REF;
 			case "loco_crouch_walk" -> CROUCH_REF;
+			case "loco_guard_walk" -> WALK_REF * 0.8;
 			default -> 0;
 		};
 		if (ref == 0) {
@@ -98,9 +105,22 @@ public final class LocomotionAnimations {
 		return (float) Math.max(0.5, Math.min(1.6, speed / ref));
 	}
 
+	/** 확인용: 내 캐릭터의 이동 모션 상태를 화면 아래(액션바)에 표시. 게임 확인이 끝나면 끈다. */
+	public static boolean debug = true;
+	private static int debugTimer;
+
+	private static void showDebug(Minecraft mc, String text) {
+		if (debug) {
+			mc.gui.setOverlayMessage(Component.literal("[이동] " + text), false);
+		}
+	}
+
 	public static void clientTick(Minecraft mc) {
 		if (mc.level == null) {
 			return;
+		}
+		if (debug && mc.player != null && !STATES.containsKey(mc.player) && ++debugTimer % 40 == 0) {
+			showDebug(mc, "이동 레이어가 내 캐릭터에 안 붙음");
 		}
 		for (var p : mc.level.players()) {
 			State s = STATES.get(p);
@@ -168,10 +188,22 @@ public final class LocomotionAnimations {
 		}
 		var a = PlayerAnimResources.getAnimation(AbilitySurvival.id(anim));
 		if (a == null) {
+			var mc = Minecraft.getInstance();
+			if (mc.player != null && STATES.get(mc.player) == s) {
+				showDebug(mc, anim + " 모션 파일 못 찾음");
+			}
 			return;
 		}
-		s.controller.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(FADE_TICKS, EasingType.EASE_IN_OUT_SINE),
-				a, s.current == null);
+		if (s.current == null) {
+			s.controller.triggerAnimation(a);
+		} else {
+			s.controller.replaceAnimationWithFade(
+					AbstractFadeModifier.standardFadeIn(FADE_TICKS, EasingType.EASE_IN_OUT_SINE), a, false);
+		}
 		s.current = anim;
+		var mc = Minecraft.getInstance();
+		if (mc.player != null && STATES.get(mc.player) == s) {
+			showDebug(mc, anim + (s.controller.isActive() ? "" : " (재생 안 됨)"));
+		}
 	}
 }

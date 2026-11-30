@@ -2,9 +2,9 @@
  "name": "밀어차기",
  "slot": "finisher",
  "animation": "abilitysurvival:brawl_pushkick",
- "length": 18,
- "link": 15,
- "strike": 8,
+ "length": 12,
+ "link": 9,
+ "strike": 4,
  "start": {
   "side": "left",
   "height": "mid",
@@ -19,11 +19,11 @@
  },
  "moves": [
   {
-   "at": 7,
+   "at": 4,
    "push": 0.05
   },
   {
-   "at": 12,
+   "at": 7,
    "push": -0.22
   }
  ]

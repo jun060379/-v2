@@ -10,6 +10,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * 내 캐릭터의 평타 박자 (클라이언트 전용). 콤보는 ComboLoadout의 초식 순서를 따른다.
+ * - 콤보 유지 시간: 이어치기 시점부터 0.4초 안에 다음 공격을 해야 다음 타로 이어짐 (아니면 1타부터)
  * - 공격 속도 제한: 초식의 "이어치기 시점"에 닿기 전엔 새 공격이 나가지 않음
  * - 상성: 지금 초식과 다음 초식의 상성에 따라 이어치기 시점이 당겨지거나(좋음) 늦어짐(나쁨)
  * - 선입력: 그 전에 누른 공격은 저장해 뒀다가 이어치기 시점에 자동으로 실행
@@ -17,8 +18,8 @@ import net.minecraft.world.phys.Vec3;
  * - 히트스톱: 맞힌 순간 모션을 잠깐 멈춤
  */
 public final class ComboController {
-	/** 마지막 초식이 끝나고 이 틱 수가 지나면 1타부터 다시 시작 */
-	private static final int RESET_AFTER = 12;
+	/** 이어치기 가능 시점부터 이 틱 수 안에 다음 공격을 해야 콤보가 이어짐. 지나면 1타부터 */
+	private static final int COMBO_WINDOW = 8;
 	private static final int HITSTOP_TICKS = 2;
 
 	private static int tick;
@@ -39,7 +40,7 @@ public final class ComboController {
 	}
 
 	private static boolean expired() {
-		return current == null || elapsed() > current.length() + RESET_AFTER;
+		return current == null || elapsed() > linkAt + COMBO_WINDOW;
 	}
 
 	/** 공격 입력이 들어왔을 때 지금 실행해도 되는지. 안 되면 선입력으로 저장한다. */

@@ -108,6 +108,25 @@ turn = [
     (0.38, {**run_contact, "body": {"rot": [16, 0, 0]}}),
 ]
 
+# 전투 대기: 초식 준비 자세(막싸움 READY)와 같은 자세. 가볍게 들썩이며 숨 고르기
+GUARD = {
+    "body": {"rot": [0, 0, 0]}, "torso": {"rot": [0, -8, 0]},
+    "right_arm": {"rot": [-45, 0, -10], "pos": [0, 0, 0], "bend": 110},
+    "left_arm": {"rot": [-60, 0, 10], "pos": [0, 0, 0], "bend": 100},
+    "right_leg": {"rot": [12, 0, 3], "bend": 15},
+    "left_leg": {"rot": [-15, 0, -3], "bend": 15},
+}
+guard_idle = [
+    (0.0, GUARD),
+    (0.5, {"right_leg": {"rot": [13, 0, 3], "bend": 24}, "left_leg": {"rot": [-16, 0, -3], "bend": 24},
+           "right_arm": {"rot": [-47, 0, -10], "bend": 114}, "left_arm": {"rot": [-62, 0, 10], "bend": 104}}),
+    (1.0, GUARD),
+]
+# 전투 걸음: 가드를 올린 채 보폭 작게
+guard_contact = {**GUARD, "right_leg": {"rot": [-16, 0, 3], "bend": 20}, "left_leg": {"rot": [14, 0, -3], "bend": 22}}
+guard_pass = {"right_leg": {"rot": [0, 0, 3], "bend": 22}, "left_leg": {"rot": [-8, 0, -3], "bend": 45},
+              "torso": {"rot": [0, -6, 0]}}
+
 write(sys.argv[1] if len(sys.argv) > 1 else OUT, {
     "loco_idle": build(idle, 3.0, loop=True),
     "loco_walk": build(cycle(walk_contact, walk_pass, 0.56), 0.56, loop=True),
@@ -115,5 +134,8 @@ write(sys.argv[1] if len(sys.argv) > 1 else OUT, {
     "loco_crouch_idle": build(crouch_idle, 3.0, loop=True),
     "loco_crouch_walk": build(cycle(crouch_contact, crouch_pass, 1.0), 1.0, loop=True),
     "loco_stop": build(stop, 0.55),
+    "loco_guard_idle": build(guard_idle, 1.0, loop=True),
+    "loco_guard_walk": build([(0.0, guard_contact), (0.14, guard_pass), (0.28, {**guard_contact, "right_leg": guard_contact["left_leg"] | {"rot": [14, 0, 3]}, "left_leg": {"rot": [-16, 0, -3], "bend": 20}}),
+                              (0.42, {"right_leg": {"rot": [-8, 0, 3], "bend": 45}, "left_leg": {"rot": [0, 0, -3], "bend": 22}}), (0.56, guard_contact)], 0.56, loop=True),
     "loco_turn": build(turn, 0.38),
 })

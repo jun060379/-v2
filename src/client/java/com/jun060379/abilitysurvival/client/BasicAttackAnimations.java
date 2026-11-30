@@ -26,6 +26,7 @@ public final class BasicAttackAnimations {
 	}
 
 	public static void onSwing(AbstractClientPlayer player) {
+		CombatState.mark(player);
 		if (player == Minecraft.getInstance().player) {
 			Chosik c = ComboController.nextStep();
 			if (c != null) {

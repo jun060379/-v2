@@ -94,14 +94,14 @@ backjab = [
 # 밀어차기 (종결): 앞발 무릎을 접어 올렸다가 배를 걷어차 밀어냄
 pushkick = [
     (0.00, READY),
-    (0.25, {"body": {"rot": [-8, 0, 0]}, "torso": {"rot": [0, -3, 0]},
+    (0.14, {"body": {"rot": [-8, 0, 0]}, "torso": {"rot": [0, -3, 0]},
             "left_leg": {"rot": [-80, 0, -3], "bend": 110}, "right_leg": {"rot": [5, 0, 3], "bend": 15}}),
-    (0.38, {"body": {"rot": [-15, 0, 0]},
+    (0.22, {"body": {"rot": [-15, 0, 0]},
             "left_leg": {"rot": [-85, 0, -3], "bend": 5},
             "right_arm": {"rot": [-30, 0, -15], "bend": 110}, "left_arm": {"rot": [-20, 0, 20], "bend": 90}}),
-    (0.58, {}),
-    (0.72, {"left_leg": {"rot": [-60, 0, -3], "bend": 90}, "body": {"rot": [-5, 0, 0]}}),
-    (0.90, READY),
+    (0.34, {}),
+    (0.44, {"left_leg": {"rot": [-60, 0, -3], "bend": 90}, "body": {"rot": [-5, 0, 0]}}),
+    (0.60, READY),
 ]
 
 write(sys.argv[1] if len(sys.argv) > 1 else OUT, {
@@ -111,5 +111,5 @@ write(sys.argv[1] if len(sys.argv) > 1 else OUT, {
     "brawl_uppercut": build(uppercut, 0.70),
     "brawl_heavy": build(heavy, 0.85),
     "brawl_backjab": build(backjab, 0.55),
-    "brawl_pushkick": build(pushkick, 0.90),
+    "brawl_pushkick": build(pushkick, 0.60),
 })

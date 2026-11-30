@@ -1,2 +1,1 @@
-net.minecraft.world.entity.player.Player Message|overlay
-net.minecraft.client.gui.Gui Overlay|Message
+net.minecraft.world.entity.Avatar public
