@@ -169,6 +169,8 @@ public final class LocomotionAnimations {
 	public static void init() {
 		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, 1000, player -> {
 			Layer layer = new Layer();
+			AbilitySurvival.LOGGER.info("[이동 확인] 레이어 생성: 플레이어 객체={} 종류={} 레이어={}",
+					System.identityHashCode(player), player.getClass().getSimpleName(), System.identityHashCode(layer));
 			LAYERS.put(player, layer);
 			return layer;
 		});
@@ -219,6 +221,16 @@ public final class LocomotionAnimations {
 						+ (me.isActive() ? " (켜짐)" : " (꺼짐)"))
 				+ " | 등록된 레이어 수: " + LAYERS.size();
 		mc.player.sendSystemMessage(net.minecraft.network.chat.Component.literal(msg));
+		// PAL 목록에 실제로 든 레이어와 내 레이어가 같은 객체인지
+		var byId = com.zigythebird.playeranim.api.PlayerAnimationAccess.getPlayerAnimationLayer(mc.player, LAYER);
+		AbilitySurvival.LOGGER.info("[이동 확인] 내 레이어={} / PAL id로 찾은 레이어={} / 같음={}",
+				System.identityHashCode(me), System.identityHashCode(byId), me == byId);
+		var mgr = com.zigythebird.playeranim.api.PlayerAnimationAccess.getPlayerAnimManager(mc.player);
+		for (var pair : mgr.getLayers()) {
+			AbilitySurvival.LOGGER.info("[이동 확인] PAL 목록: 우선순위={} 종류={} 객체={} 켜짐={}", pair.left(),
+					pair.right().getClass().getSimpleName(), System.identityHashCode(pair.right()), pair.right().isActive());
+		}
+		AbilitySurvival.LOGGER.info("[이동 확인] 관리자 켜짐={} / 내 플레이어 객체={}", mgr.isActive(), System.identityHashCode(mc.player));
 	}
 
 	public static void clientTick(Minecraft mc) {
