@@ -1,4 +1,4 @@
-"""기본 이동 모션 (반복): 대기, 걷기, 달리기, 웅크린 대기, 웅크려 걷기.
+"""기본 이동 모션. 반복: 대기, 걷기, 달리기, 웅크린 대기, 웅크려 걷기 / 한 번: 달리다 멈춤, 방향 전환.
 공용 함수·좌표 방향은 motionlib.py. 다리 rot X는 바닥 기준 각도 (body 숙임은 자동 보정), bend는 접힌 정도.
 머리(head)는 건드리지 않는다 → 시선은 원래대로 따라감.
 게임에서는 실제 이동 속도에 맞춰 재생 속도를 조절한다 (기준 속도에서 1배).
@@ -83,10 +83,37 @@ crouch_pass = {
     "right_arm": {"rot": [-25, 0, 6], "bend": 35}, "left_arm": {"rot": [-25, 0, -6], "bend": 35},
 }
 
+# 달리다 멈춤: 몸을 뒤로 젖히고 앞발을 뻗어 버팀 → 뒷무릎 깊게 → 바로 섬 (참고: 사용자 레퍼런스 그림)
+BRAKE = {
+    "body": {"rot": [-14, 0, 0]}, "torso": {"rot": [0, -6, 0]},
+    "left_leg": {"rot": [-34, 0, -3], "bend": 5}, "right_leg": {"rot": [14, 0, 3], "bend": 55},
+    "right_arm": {"rot": [-50, 0, 8], "bend": 15}, "left_arm": {"rot": [15, 0, -12], "bend": 35},
+}
+stop = [
+    (0.00, run_contact),
+    (0.10, BRAKE),
+    (0.26, {"body": {"rot": [-18, 0, 0]}, "left_leg": {"rot": [-38, 0, -3], "bend": 8},
+            "right_leg": {"rot": [18, 0, 3], "bend": 72},
+            "right_arm": {"rot": [-60, 0, 12], "bend": 10}, "left_arm": {"rot": [20, 0, -15], "bend": 30}}),
+    (0.55, idle[0][1]),
+]
+
+# 방향 전환: (멈춤 동작의 버팀 자세에서 이어서) 낮고 넓게 돌아서며 버팀 → 앞으로 숙여 박차고 달림
+turn = [
+    (0.00, BRAKE),
+    (0.14, {"body": {"rot": [0, 0, 0]}, "torso": {"rot": [0, 0, 0]},
+            "right_leg": {"rot": [-6, 0, 20], "bend": 55}, "left_leg": {"rot": [-6, 0, -20], "bend": 55},
+            "right_arm": {"rot": [-25, 0, 50], "bend": 30}, "left_arm": {"rot": [-25, 0, -50], "bend": 30}}),
+    (0.24, {}),
+    (0.38, {**run_contact, "body": {"rot": [16, 0, 0]}}),
+]
+
 write(sys.argv[1] if len(sys.argv) > 1 else OUT, {
     "loco_idle": build(idle, 3.0, loop=True),
     "loco_walk": build(cycle(walk_contact, walk_pass, 0.56), 0.56, loop=True),
     "loco_run": build(cycle(run_contact, run_pass, 0.48), 0.48, loop=True),
     "loco_crouch_idle": build(crouch_idle, 3.0, loop=True),
     "loco_crouch_walk": build(cycle(crouch_contact, crouch_pass, 1.0), 1.0, loop=True),
+    "loco_stop": build(stop, 0.55),
+    "loco_turn": build(turn, 0.38),
 })

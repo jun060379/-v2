@@ -19,11 +19,11 @@ import sys
 BONES = ["right_leg", "left_leg", "torso", "head", "right_arm", "left_arm", "body"]
 
 
-def leg_height(rot_x, bend):
-    """골반에서 발바닥까지 세로 길이(픽셀). 허벅지·종아리 6픽셀씩, 무릎은 종아리를 뒤로 접음"""
+def leg_height(rot_x, bend, rot_z=0):
+    """골반에서 발바닥까지 세로 길이(픽셀). 허벅지·종아리 6픽셀씩, 무릎은 종아리를 뒤로 접음. 옆으로 벌리면(Z) 그만큼 낮아짐"""
     a = math.radians(rot_x)
     k = math.radians(bend)
-    return 6 * math.cos(a) + 6 * math.cos(a + k)
+    return (6 * math.cos(a) + 6 * math.cos(a + k)) * math.cos(math.radians(rot_z))
 
 
 MAX_FOLD = 150
@@ -54,7 +54,7 @@ def build(frames, length, loop=False):
                         state[b][k] = list(pose[b][k]) if k != "bend" else pose[b][k]
         lean = state["body"]["rot"][0]
         # 발 붙이기: 무릎을 굽히거나 다리를 벌리면 다리 높이가 줄어드니, 그만큼 몸 전체를 내려 바닥에 발을 붙인다
-        h = max(leg_height(state[l]["rot"][0], state[l]["bend"]) for l in ("right_leg", "left_leg"))
+        h = max(leg_height(state[l]["rot"][0], state[l]["bend"], state[l]["rot"][2]) for l in ("right_leg", "left_leg"))
         state["body"]["pos"] = [state["body"]["pos"][0], -(12 - h), 0]
         for b in BONES:
             if b not in used:

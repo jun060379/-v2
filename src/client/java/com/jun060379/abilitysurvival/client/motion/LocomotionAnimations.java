@@ -19,6 +19,9 @@ import net.minecraft.world.entity.Avatar;
  * 기본 이동 모션 (대기·걷기·달리기·웅크리기). 모션 데이터는 player_animations/locomotion.json (tools/gen_locomotion.py).
  * 매 틱 플레이어 상태를 보고 모션을 고르고, 바뀔 때는 짧게 섞어서 넘긴다.
  * 걷기·달리기는 실제 이동 속도에 맞춰 재생 속도를 조절해 발이 미끄러지지 않게 한다.
+ * 한 번만 나오는 동작:
+ * - 달리다 멈춤(loco_stop): 일정 시간 달리다가 속도가 확 떨어지면
+ * - 방향 전환(loco_turn): 빠르게 달리던 방향과 반대쪽으로 다시 가속하면 (멈춤의 버팀 자세에서 이어짐)
  * 수영·겉날개·탈것·잠·아이템 사용 중에는 끄고 원래 움직임에 맡긴다.
  * 스킬·평타 레이어(우선순위 1500)가 이것(1000)보다 위에 덮인다.
  */
@@ -29,11 +32,21 @@ public final class LocomotionAnimations {
 	private static final double WALK_REF = 0.216;
 	private static final double RUN_REF = 0.28;
 	private static final double CROUCH_REF = 0.065;
+	private static final int STOP_TICKS = 11;
+	private static final int TURN_TICKS = 8;
 
 	private static final class State {
 		final PlayerAnimationController controller;
 		final SpeedModifier speed = new SpeedModifier(1f);
 		String current;
+		/** 한 번만 재생하는 동작(멈춤·방향 전환)이 끝나는 시점 (플레이어 tickCount 기준) */
+		int oneShotUntil = -1;
+		/** 연속으로 달린 틱 수 */
+		int runTicks;
+		/** 마지막으로 빠르게 달린 방향과 그 시점 */
+		double runDirX, runDirZ;
+		int lastFastTick = -1000;
+		double prevSpeed;
 
 		State(PlayerAnimationController controller) {
 			this.controller = controller;
@@ -94,28 +107,71 @@ public final class LocomotionAnimations {
 			if (s == null) {
 				continue;
 			}
+			int now = p.tickCount;
 			double dx = p.getX() - p.xo;
 			double dz = p.getZ() - p.zo;
 			double speed = Math.sqrt(dx * dx + dz * dz);
+			double prevSpeed = s.prevSpeed;
+			s.prevSpeed = speed;
 			String next = choose(p, speed, s.current);
 			if (next == null) {
 				if (s.current != null) {
 					s.controller.stop();
 					s.current = null;
 				}
+				s.oneShotUntil = -1;
+				s.runTicks = 0;
 				continue;
 			}
-			s.speed.speed = playSpeed(next, speed);
-			if (!next.equals(s.current)) {
-				var anim = PlayerAnimResources.getAnimation(AbilitySurvival.id(next));
-				if (anim == null) {
+			boolean grounded = p.onGround() && !p.isCrouching();
+			// 방향 전환: 최근까지 빠르게 달리던 방향과 반대쪽으로 다시 가속
+			if (grounded && speed > 0.1 && now - s.lastFastTick <= 8 && !"loco_turn".equals(s.current)) {
+				double dot = (dx * s.runDirX + dz * s.runDirZ) / speed;
+				if (dot < -0.3) {
+					play(s, "loco_turn", 1f);
+					s.oneShotUntil = now + TURN_TICKS;
+					s.lastFastTick = -1000;
+					s.runTicks = 0;
 					continue;
 				}
-				s.controller.replaceAnimationWithFade(
-						AbstractFadeModifier.standardFadeIn(FADE_TICKS, EasingType.EASE_IN_OUT_SINE), anim,
-						s.current == null);
-				s.current = next;
 			}
+			if (speed > 0.18) {
+				s.runDirX = dx / speed;
+				s.runDirZ = dz / speed;
+				s.lastFastTick = now;
+			}
+			// 달리다 멈춤: 충분히 달리다가 속도가 확 떨어짐
+			if ("loco_run".equals(s.current) && s.runTicks >= 6 && grounded && speed < 0.16) {
+				play(s, "loco_stop", 1f);
+				s.oneShotUntil = now + STOP_TICKS;
+				s.runTicks = 0;
+				continue;
+			}
+			s.runTicks = "loco_run".equals(next) ? s.runTicks + 1 : 0;
+			// 한 번 재생 동작 중: 끝날 때까지 유지 (멈춤 중에 다시 움직이기 시작하면 바로 넘어감)
+			if (now < s.oneShotUntil) {
+				// 감속 중이 아니라 다시 가속할 때만
+				boolean resumed = "loco_stop".equals(s.current) && speed > 0.08 && speed > prevSpeed + 0.01;
+				if (!resumed) {
+					continue;
+				}
+				s.oneShotUntil = -1;
+			}
+			play(s, next, playSpeed(next, speed));
 		}
+	}
+
+	private static void play(State s, String anim, float speed) {
+		s.speed.speed = speed;
+		if (anim.equals(s.current)) {
+			return;
+		}
+		var a = PlayerAnimResources.getAnimation(AbilitySurvival.id(anim));
+		if (a == null) {
+			return;
+		}
+		s.controller.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(FADE_TICKS, EasingType.EASE_IN_OUT_SINE),
+				a, s.current == null);
+		s.current = anim;
 	}
 }
