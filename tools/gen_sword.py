@@ -76,9 +76,10 @@ thrust = [
             "right_leg": {"rot": [-10, 0, 3], "bend": 35}, "left_leg": {"rot": [15, 0, -3], "bend": 35}}),
     (0.28, {"body": {"rot": [16, R(30), 0]}, "torso": {"rot": [0, R(10), 0]},
             "right_arm": {"rot": [-45, 0, 0], "pos": [0, 0, -3], "bend": 0}, "left_arm": {"rot": [-20, 0, -40], "bend": 30},
+            "right_item": {"rot": [-60, 0, 0]},
             "right_leg": {"rot": [-38, 0, 3], "bend": 55}, "left_leg": {"rot": [30, 0, -3], "bend": 5}}),
     (0.38, {"body": {"rot": [18, R(32), 0]}}),
-    (0.70, SWORD_READY),
+    (0.70, {**SWORD_READY, "right_item": {"rot": [0, 0, 0]}}),
 ]
 
 write(sys.argv[1] if len(sys.argv) > 1 else OUT, {

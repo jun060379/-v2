@@ -16,7 +16,7 @@ import math
 import os
 import sys
 
-BONES = ["right_leg", "left_leg", "torso", "head", "right_arm", "left_arm", "body"]
+BONES = ["right_leg", "left_leg", "torso", "head", "right_arm", "left_arm", "body", "right_item"]
 
 
 def leg_height(rot_x, bend, rot_z=0):
@@ -71,7 +71,7 @@ def build(frames, length, loop=False):
             ch = bones.setdefault(b, {"rotation": {}, "position": {}, "bend": {}})
             ch["rotation"][f"{t:.2f}"] = {"vector": rot}
             ch["position"][f"{t:.2f}"] = {"vector": state[b]["pos"]}
-            if b != "body" and b != "head":
+            if b not in ("body", "head", "right_item"):
                 ch["bend"][f"{t:.2f}"] = {"vector": [fold_to_bend(b, state[b]["bend"]), 0, 0]}
     for ch in bones.values():
         if not ch["bend"]:
