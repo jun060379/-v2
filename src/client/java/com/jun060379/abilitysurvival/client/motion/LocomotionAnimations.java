@@ -203,6 +203,8 @@ public final class LocomotionAnimations {
 
 	/** 확인용: 월드에 들어가고 3초 뒤 채팅창에 상태를 한 번 띄움 */
 	private static int joinTicks = -1;
+	/** 확인용 채팅 메시지 (화면 확인 테스트에서만 켬: -Dabilitysurvival.debug=true) */
+	private static final boolean REPORT = Boolean.getBoolean("abilitysurvival.debug");
 
 	private static void report(Minecraft mc) {
 		Layer me = layerOf(mc.player);
@@ -218,7 +220,7 @@ public final class LocomotionAnimations {
 			joinTicks = -1;
 			return;
 		}
-		if (joinTicks >= 0 && ++joinTicks == 60) {
+		if (REPORT && joinTicks >= 0 && ++joinTicks == 60) {
 			report(mc);
 		}
 		if (joinTicks < 0) {
