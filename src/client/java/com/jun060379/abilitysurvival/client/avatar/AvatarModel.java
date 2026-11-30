@@ -216,7 +216,8 @@ public final class AvatarModel {
 				JsonArray b = face.has("uv_size") ? face.getAsJsonArray("uv_size") : null;
 				float u = a.get(0).getAsFloat(), vv = a.get(1).getAsFloat();
 				float w = b == null ? 0 : b.get(0).getAsFloat(), h = b == null ? 0 : b.get(1).getAsFloat();
-				uvs[i] = new float[] {u, vv, u + w, vv + h};
+				// 블록벤치는 위·아래 면을 뒤집힌 방향으로 저장함 (박스 UV 와 같은 그림이 되도록 되돌림)
+				uvs[i] = i <= 1 ? new float[] {u + w, vv + h, u, vv} : new float[] {u, vv, u + w, vv + h};
 			}
 		} else {
 			float u = 0, vv = 0;

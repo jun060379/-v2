@@ -21,7 +21,7 @@ import java.nio.file.Path;
  * hair     : 머리카락 길이 (0 = 없음, 1 = 등 중간까지)
  */
 public final class BodyShape {
-	public String avatar = "";
+	public String avatar = "abilitysurvival:base_f";
 	public boolean enabled = false;
 	public float chest = 0.6f;
 	public float hip = 1.0f;
