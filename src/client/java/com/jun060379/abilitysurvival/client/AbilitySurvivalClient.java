@@ -2,6 +2,7 @@ package com.jun060379.abilitysurvival.client;
 
 import com.jun060379.abilitysurvival.AbilitySurvival;
 import com.jun060379.abilitysurvival.client.motion.LocomotionAnimations;
+import com.jun060379.abilitysurvival.client.motion.MotionClips;
 import com.jun060379.abilitysurvival.client.motion.LocomotionTuning;
 import com.jun060379.abilitysurvival.client.motion.ProceduralLocomotion;
 import com.zigythebird.playeranim.api.PlayerAnimationFactory;
@@ -46,6 +47,8 @@ public class AbilitySurvivalClient implements ClientModInitializer {
 				}
 			}
 		});
+		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(AbilitySurvival.id("motion_clips"),
+				new MotionClips());
 		LocomotionAnimations.init();
 		ClientTickEvents.END_CLIENT_TICK.register(LocomotionAnimations::clientTick);
 		SkillAnimations.init();
