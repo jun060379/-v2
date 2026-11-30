@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
  * - 종결타 후 텀: 마지막 타 뒤에는 모션이 끝나고 0.4초 동안 공격이 안 나감
  * - 공격 속도 제한: 초식의 "이어치기 시점"에 닿기 전엔 새 공격이 나가지 않음
  * - 상성: 지금 초식과 다음 초식의 상성에 따라 이어치기 시점이 당겨지거나(좋음) 늦어짐(나쁨)
- * - 선입력: 그 전에 누른 공격은 저장해 뒀다가 이어치기 시점에 자동으로 실행
+ * - 선입력: 그 전에 누른 공격은 저장해 뒀다가 이어치기 시점에 자동으로 실행 (종결타 뒤 텀에서는 저장 안 함)
  * - 이동: 초식마다 정해진 순간에 앞으로 들어가거나 뒤로 빠짐
  * - 히트스톱: 맞힌 순간 모션을 잠깐 멈춤
  */
@@ -32,6 +32,8 @@ public final class ComboController {
 	/** 지금 초식 다음에 이어치기 가능한 시점 (상성 반영) */
 	private static int linkAt;
 	private static boolean buffered;
+	/** 지금 초식이 콤보의 마지막(종결)인지 */
+	private static boolean finisher;
 	private static boolean bypass;
 	private static int hitstopUntil = -1;
 
@@ -55,7 +57,10 @@ public final class ComboController {
 		if (bypass || current == null || elapsed() >= linkAt) {
 			return true;
 		}
-		buffered = true;
+		// 종결타 뒤 텀 동안 누른 공격은 저장하지 않고 버린다
+		if (!finisher) {
+			buffered = true;
+		}
 		return false;
 	}
 
@@ -90,6 +95,7 @@ public final class ComboController {
 			// 종결타: 모션이 끝나고 텀이 지나야 다시 1타
 			linkAt = current.length() + FINISH_RECOVERY;
 		}
+		finisher = index + 1 >= seq.size();
 		return current;
 	}
 

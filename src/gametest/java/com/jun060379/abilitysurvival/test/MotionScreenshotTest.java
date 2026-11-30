@@ -94,11 +94,15 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 			context.getInput().pressKey(options -> options.keyAttack);
 			context.waitTicks(12);
 			context.getInput().pressKey(options -> options.keyAttack);
-			context.waitTicks(5);
+			context.waitTicks(3);
+			context.takeScreenshot("k0_vertical_raise");
+			context.waitTicks(2);
 			context.takeScreenshot("k1_vertical");
 			context.waitTicks(5);
 			context.getInput().pressKey(options -> options.keyAttack);
-			context.waitTicks(5);
+			context.waitTicks(3);
+			context.takeScreenshot("k2a_horizontal_windup");
+			context.waitTicks(2);
 			context.takeScreenshot("k2_horizontal");
 			context.waitTicks(5);
 			context.getInput().pressKey(options -> options.keyAttack);
