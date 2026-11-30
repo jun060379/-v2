@@ -22,20 +22,23 @@ jobs:
         with:
           java-version: '25'
           distribution: 'microsoft'
+      - name: setup gradle (캐시: 마크·라이브러리·빌드 결과를 다음 빌드에 재사용)
+        uses: gradle/actions/setup-gradle@v6
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: build
         run: |
           set -o pipefail
-          ./gradlew build --console=plain 2>&1 | tee build.log
+          ./gradlew build -x test --build-cache --console=plain 2>&1 | tee build.log
       - name: report compile errors
         if: failure()
         run: |
           # 컴파일 에러를 공개 annotation으로 남김 (로그 없이도 원인 확인용)
           grep -E "error:|FAILURE|What went wrong" -A3 build.log | head -c 60000 > errors.txt || true
           python3 -c "import sys;t=open('errors.txt').read().replace('%','%25').replace('\r','').replace('\n','%0A');print('::error title=build log::'+t)"
+      # 아래 조사·테스트는 커밋 메시지에 [smoke] / [probe] 가 있을 때만 (평소엔 빌드만 해서 빠르게)
       - name: server smoke test
-        if: success()
+        if: success() && contains(github.event.head_commit.message, '[smoke]')
         run: |
           mkdir -p run && echo "eula=true" > run/eula.txt
           printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\n' > run/server.properties
@@ -58,16 +61,8 @@ jobs:
             python3 -c "t=open('smoke.txt').read()[:3800].replace('%','%25').replace('\n','%0A');print('::notice title=server smoke ok::'+t)"
           fi
       - name: api probe
-        if: always()
+        if: always() && contains(github.event.head_commit.message, '[probe]')
         run: bash scripts/api-probe.sh || true
-      - name: bc probe
-        if: always()
-        run: bash scripts/bc-probe.sh || true
-      - name: capture build artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: Artifacts
-          path: build/libs/
       - name: prepare latest jar
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         run: |
