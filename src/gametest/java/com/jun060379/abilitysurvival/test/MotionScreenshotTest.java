@@ -154,13 +154,13 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 					double dx = mc.player.getX() - e.getX();
 					double dz = mc.player.getZ() - e.getZ();
 					double dy = (mc.player.getY() + 0.9) - e.getEyeY();
-					float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+					float look = (float) Math.toDegrees(Math.atan2(-dx, dz));
 					float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
-					e.setYRot(yaw);
-					e.yRotO = yaw;
+					e.setYRot(look);
+					e.yRotO = look;
 					e.setXRot(pitch);
 					e.xRotO = pitch;
-					e.setYHeadRot(yaw);
+					e.setYHeadRot(look);
 					mc.setCameraEntity(e);
 				}
 			}
