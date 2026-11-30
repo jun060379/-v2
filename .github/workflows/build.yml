@@ -22,7 +22,8 @@ jobs:
         with:
           java-version: '25'
           distribution: 'microsoft'
-      - name: setup gradle (캐시: 마크·라이브러리·빌드 결과를 다음 빌드에 재사용)
+      # 캐시 - 마크·라이브러리·빌드 결과를 다음 빌드에 재사용
+      - name: setup gradle
         uses: gradle/actions/setup-gradle@v6
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
