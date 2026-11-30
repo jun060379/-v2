@@ -56,15 +56,19 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 
 			// 점프
 			context.waitTicks(90);
-			context.getInput().pressKey(options -> options.keyJump);
-			context.waitTicks(5);
+			context.getInput().holdKey(options -> options.keyJump);
+			context.waitTicks(3);
+			context.getInput().releaseKey(options -> options.keyJump);
+			context.waitTicks(3);
 			context.takeScreenshot("j1_jump");
 			context.waitTicks(20);
 			context.getInput().holdKey(options -> options.keyUp);
 			context.getInput().holdKey(options -> options.keySprint);
 			context.waitTicks(20);
-			context.getInput().pressKey(options -> options.keyJump);
-			context.waitTicks(5);
+			context.getInput().holdKey(options -> options.keyJump);
+			context.waitTicks(3);
+			context.getInput().releaseKey(options -> options.keyJump);
+			context.waitTicks(3);
 			context.takeScreenshot("j2_run_jump");
 			context.getInput().releaseKey(options -> options.keySprint);
 			context.getInput().releaseKey(options -> options.keyUp);
