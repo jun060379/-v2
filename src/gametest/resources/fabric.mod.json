@@ -1,0 +1,12 @@
+{
+	"schemaVersion": 1,
+	"id": "abilitysurvival-test",
+	"version": "1.0.0",
+	"name": "Ability Survival 화면 확인 테스트",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"com.jun060379.abilitysurvival.test.MotionScreenshotTest"
+		]
+	}
+}

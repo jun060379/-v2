@@ -26,6 +26,17 @@ loom {
 	}
 }
 
+// 게임 화면 확인용 클라이언트 게임 테스트 (CI에서 실제 마크를 띄워 스크린샷을 찍음)
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "abilitysurvival-test"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"

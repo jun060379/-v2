@@ -1,1 +1,4 @@
-net.minecraft.world.entity.Avatar public
+flist:client/gametest/v1/context
+fabric:net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext
+fabric:net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
+fabric:net.fabricmc.fabric.api.client.gametest.v1.TestInput
