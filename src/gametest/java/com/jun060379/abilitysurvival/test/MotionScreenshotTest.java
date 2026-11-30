@@ -26,11 +26,6 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 			orbit(context, singleplayer, "m3_side", 90);
 			orbit(context, singleplayer, "m4_back45", 135);
 			orbit(context, singleplayer, "m5_back", 180);
-			context.runOnClient(mc -> com.jun060379.abilitysurvival.client.appearance.BodyShape.get().avatar = "abilitysurvival-test:combo_b");
-			orbit(context, singleplayer, "n1_front", 0);
-			orbit(context, singleplayer, "n2_front45", 45);
-			orbit(context, singleplayer, "n3_side", 90);
-			context.runOnClient(mc -> com.jun060379.abilitysurvival.client.appearance.BodyShape.get().avatar = "abilitysurvival-test:combo_a");
 			endOrbit(context, singleplayer);
 			context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 			context.waitTicks(5);
