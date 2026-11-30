@@ -1,0 +1,26 @@
+{
+ "name": "돌려차기",
+ "slot": "finisher",
+ "animation": "abilitysurvival:brawl_roundhouse",
+ "length": 13,
+ "link": 11,
+ "strike": 5,
+ "moves": [
+  {
+   "at": 3,
+   "push": 0.08
+  }
+ ],
+ "start": {
+  "side": "right",
+  "height": "mid",
+  "lean": "center",
+  "twist": "left"
+ },
+ "end": {
+  "side": "right",
+  "height": "high",
+  "lean": "center",
+  "twist": "right"
+ }
+}

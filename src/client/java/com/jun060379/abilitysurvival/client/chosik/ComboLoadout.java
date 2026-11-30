@@ -17,7 +17,7 @@ import net.fabricmc.loader.api.FabricLoader;
 public final class ComboLoadout {
 	public static final Chosik.SlotType[] SLOTS = {Chosik.SlotType.BASIC, Chosik.SlotType.BASIC,
 			Chosik.SlotType.ENHANCED, Chosik.SlotType.FINISHER};
-	private static final String[] DEFAULT = {"brawl_jab", "brawl_hook", "brawl_uppercut", "brawl_pushkick"};
+	private static final String[] DEFAULT = {"brawl_jab", "brawl_hook", "brawl_uppercut", "brawl_roundhouse"};
 	private static final String[] slots = DEFAULT.clone();
 	private static boolean loaded;
 

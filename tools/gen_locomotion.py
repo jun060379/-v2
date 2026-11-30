@@ -127,6 +127,27 @@ guard_contact = {**GUARD, "right_leg": {"rot": [-16, 0, 3], "bend": 20}, "left_l
 guard_pass = {"right_leg": {"rot": [0, 0, 3], "bend": 22}, "left_leg": {"rot": [-8, 0, -3], "bend": 45},
               "torso": {"rot": [0, -6, 0]}}
 
+# 제자리 점프: 뛰는 순간 무릎을 당기고 팔을 들어 올림 → 공중에서 유지 (반복 없음 = 마지막 자세로 멈춤)
+jump = [
+    (0.00, {"body": {"rot": [4, 0, 0]}, "torso": {"rot": [0, 0, 0]},
+            "right_leg": {"rot": [-5, 0, 4], "bend": 30}, "left_leg": {"rot": [-5, 0, -4], "bend": 30},
+            "right_arm": {"rot": [-20, 0, 15], "bend": 30}, "left_arm": {"rot": [-20, 0, -15], "bend": 30}}),
+    (0.15, {"body": {"rot": [6, 0, 0]},
+            "right_leg": {"rot": [-35, 0, 6], "bend": 85}, "left_leg": {"rot": [-25, 0, -6], "bend": 70},
+            "right_arm": {"rot": [-45, 0, 25], "bend": 40}, "left_arm": {"rot": [-45, 0, -25], "bend": 40}}),
+    (0.30, {}),
+]
+# 달리기 점프: 다리를 앞뒤로 크게 벌리고 앞으로 숙임, 팔은 반대로 크게
+run_jump = [
+    (0.00, {"body": {"rot": [14, 0, 0]}, "torso": {"rot": [0, 8, 0]},
+            "right_leg": {"rot": [-40, 0, 1], "bend": 40}, "left_leg": {"rot": [35, 0, -1], "bend": 40},
+            "right_arm": {"rot": [50, 0, 8], "bend": 70}, "left_arm": {"rot": [-60, 0, -8], "bend": 80}}),
+    (0.15, {"body": {"rot": [12, 0, 0]},
+            "right_leg": {"rot": [-60, 0, 1], "bend": 30}, "left_leg": {"rot": [45, 0, -1], "bend": 80},
+            "right_arm": {"rot": [60, 0, 15], "bend": 60}, "left_arm": {"rot": [-80, 0, -15], "bend": 70}}),
+    (0.30, {}),
+]
+
 write(sys.argv[1] if len(sys.argv) > 1 else OUT, {
     "loco_idle": build(idle, 3.0, loop=True),
     "loco_walk": build(cycle(walk_contact, walk_pass, 0.56), 0.56, loop=True),
@@ -134,6 +155,8 @@ write(sys.argv[1] if len(sys.argv) > 1 else OUT, {
     "loco_crouch_idle": build(crouch_idle, 3.0, loop=True),
     "loco_crouch_walk": build(cycle(crouch_contact, crouch_pass, 1.0), 1.0, loop=True),
     "loco_stop": build(stop, 0.55),
+    "loco_jump": build(jump, 0.30),
+    "loco_run_jump": build(run_jump, 0.30),
     "loco_guard_idle": build(guard_idle, 1.0, loop=True),
     "loco_guard_walk": build([(0.0, guard_contact), (0.14, guard_pass), (0.28, {**guard_contact, "right_leg": guard_contact["left_leg"] | {"rot": [14, 0, 3]}, "left_leg": {"rot": [-16, 0, -3], "bend": 20}}),
                               (0.42, {"right_leg": {"rot": [-8, 0, 3], "bend": 45}, "left_leg": {"rot": [0, 0, -3], "bend": 22}}), (0.56, guard_contact)], 0.56, loop=True),

@@ -45,14 +45,16 @@ def build(frames, length, loop=False):
     """
     used = {b for _, pose in frames for b in pose} | {"body"}
     bones = {}
-    state = {b: {"rot": [0, 0, 0], "pos": [0, 0, 0], "bend": 0} for b in BONES}
+    state = {b: {"rot": [0, 0, 0], "pos": [0, 0, 0], "bend": 0, "pivot": False} for b in BONES}
     for t, pose in frames:
         for b in BONES:
             if b in pose:
-                for k in ("rot", "pos", "bend"):
+                for k in ("rot", "pos", "bend", "pivot"):
                     if k in pose[b]:
-                        state[b][k] = list(pose[b][k]) if k != "bend" else pose[b][k]
+                        state[b][k] = list(pose[b][k]) if k in ("rot", "pos") else pose[b][k]
         lean = state["body"]["rot"][0]
+        tilt = state["body"]["rot"][2]
+        yaw = state["body"]["rot"][1]
         # 발 붙이기: 무릎을 굽히거나 다리를 벌리면 다리 높이가 줄어드니, 그만큼 몸 전체를 내려 바닥에 발을 붙인다
         h = max(leg_height(state[l]["rot"][0], state[l]["bend"], state[l]["rot"][2]) for l in ("right_leg", "left_leg"))
         state["body"]["pos"] = [state["body"]["pos"][0], -(12 - h), 0]
@@ -62,6 +64,10 @@ def build(frames, length, loop=False):
             rot = list(state[b]["rot"])
             if b.endswith("_leg"):
                 rot[0] = rot[0] - lean
+                rot[2] = rot[2] - tilt
+                # 골반(body)을 돌려도 발은 바닥 방향 유지 (다리 Y 를 반대로). 단 pivot=True 인 다리는 같이 돈다
+                if not state[b].get("pivot"):
+                    rot[1] = rot[1] - yaw
             ch = bones.setdefault(b, {"rotation": {}, "position": {}, "bend": {}})
             ch["rotation"][f"{t:.2f}"] = {"vector": rot}
             ch["position"][f"{t:.2f}"] = {"vector": state[b]["pos"]}

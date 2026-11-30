@@ -35,9 +35,39 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 			context.getInput().releaseKey(options -> options.keyUp);
 			context.waitTicks(20);
 
+			// 4타 콤보: 각 초식의 타격 순간
 			context.getInput().pressKey(options -> options.keyAttack);
-			context.waitTicks(30);
+			context.waitTicks(3);
+			context.takeScreenshot("a1_jab");
+			context.waitTicks(5);
+			context.getInput().pressKey(options -> options.keyAttack);
+			context.waitTicks(5);
+			context.takeScreenshot("a2_hook");
+			context.waitTicks(6);
+			context.getInput().pressKey(options -> options.keyAttack);
+			context.waitTicks(6);
+			context.takeScreenshot("a3_uppercut");
+			context.waitTicks(6);
+			context.getInput().pressKey(options -> options.keyAttack);
+			context.waitTicks(5);
+			context.takeScreenshot("a4_roundhouse");
+			context.waitTicks(25);
 			context.takeScreenshot("6_after_attack");
+
+			// 점프
+			context.waitTicks(90);
+			context.getInput().pressKey(options -> options.keyJump);
+			context.waitTicks(5);
+			context.takeScreenshot("j1_jump");
+			context.waitTicks(20);
+			context.getInput().holdKey(options -> options.keyUp);
+			context.getInput().holdKey(options -> options.keySprint);
+			context.waitTicks(20);
+			context.getInput().pressKey(options -> options.keyJump);
+			context.waitTicks(5);
+			context.takeScreenshot("j2_run_jump");
+			context.getInput().releaseKey(options -> options.keySprint);
+			context.getInput().releaseKey(options -> options.keyUp);
 		}
 	}
 }

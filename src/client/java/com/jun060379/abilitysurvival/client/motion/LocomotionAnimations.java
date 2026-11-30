@@ -171,8 +171,17 @@ public final class LocomotionAnimations {
 		if (p.isSwimming() || p.isFallFlying() || p.isPassenger() || p.isSleeping() || p.isUsingItem()) {
 			return null;
 		}
-		if (!p.onGround() && current != null) {
-			return current;
+		if (!p.onGround()) {
+			// 점프: 땅을 막 떠나 위로 올라가는 중이면 점프 모션, 이미 점프 중이면 유지
+			if ("loco_jump".equals(current) || "loco_run_jump".equals(current)) {
+				return current;
+			}
+			if (p.getY() - p.yo > 0.05) {
+				return speed > 0.2 || p.isSprinting() ? "loco_run_jump" : "loco_jump";
+			}
+			if (current != null) {
+				return current;
+			}
 		}
 		boolean moving = speed > 0.02;
 		if (p.isCrouching()) {
@@ -194,6 +203,7 @@ public final class LocomotionAnimations {
 			case "loco_run" -> RUN_REF;
 			case "loco_crouch_walk" -> CROUCH_REF;
 			case "loco_guard_walk" -> WALK_REF * 0.8;
+			case "loco_jump", "loco_run_jump" -> 0;
 			default -> 0;
 		};
 		if (ref == 0) {
