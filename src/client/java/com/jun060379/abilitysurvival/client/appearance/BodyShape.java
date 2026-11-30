@@ -21,7 +21,7 @@ import java.nio.file.Path;
  * hair     : 머리카락 길이 (0 = 없음, 1 = 등 중간까지)
  */
 public final class BodyShape {
-	public String avatar = "abilitysurvival:base_f";
+	public String avatar = "abilitysurvival:combo_f";
 	public boolean enabled = false;
 	public float chest = 0.6f;
 	public float hip = 1.0f;
@@ -47,6 +47,10 @@ public final class BodyShape {
 			if (Files.exists(path)) {
 				BodyShape s = gson.fromJson(Files.readString(path), BodyShape.class);
 				if (s != null) {
+					if ("abilitysurvival:base_f".equals(s.avatar)) { // 예전 기본값은 새 소체로
+						s.avatar = "abilitysurvival:combo_f";
+						Files.writeString(path, gson.toJson(s));
+					}
 					return s;
 				}
 			}
