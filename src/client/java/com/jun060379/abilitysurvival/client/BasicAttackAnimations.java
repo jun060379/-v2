@@ -5,7 +5,6 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.world.item.Items;
 
 /**
  * 평타 모션 재생. 내 캐릭터는 ComboController가 박자(1→2→3타, 선입력)를 정하고,
@@ -24,11 +23,6 @@ public final class BasicAttackAnimations {
 	}
 
 	public static void onSwing(AbstractClientPlayer player) {
-		// 방향 확인용: 막대기를 들고 휘두르면 테스트 모션
-		if (player.getMainHandItem().is(Items.STICK)) {
-			SkillAnimations.play(player, "abilitysurvival:calibration");
-			return;
-		}
 		if (player == Minecraft.getInstance().player) {
 			SkillAnimations.play(player, ComboController.nextStep().animation());
 			return;
