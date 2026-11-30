@@ -1,0 +1,41 @@
+package com.jun060379.abilitysurvival.client.chosik;
+
+/**
+ * 초식 하나. assets/abilitysurvival/chosik/*.json 에서 읽는다 (리소스 리로드로 다시 읽힘).
+ * 시간 단위는 틱(1/20초).
+ *
+ * @param id        파일 이름 (확장자 없이)
+ * @param name      화면에 보일 이름
+ * @param slot      들어갈 수 있는 칸 종류
+ * @param animation 재생할 모션 ID
+ * @param length    모션 전체 길이
+ * @param link      다음 초식으로 이어칠 수 있는 시점 (상성에 따라 앞뒤로 조정됨)
+ * @param strike    타격 순간
+ * @param push      타격 순간 앞으로 밀리는 양
+ * @param start     시작 자세
+ * @param end       끝 자세
+ */
+public record Chosik(String id, String name, SlotType slot, String animation, int length, int link, int strike,
+		double push, Form start, Form end) {
+
+	public enum SlotType {
+		BASIC("기본초식"), ENHANCED("강화초식"), FINISHER("종결초식");
+
+		public final String label;
+
+		SlotType(String label) {
+			this.label = label;
+		}
+	}
+
+	/**
+	 * 자세 요약. 상성 판정에 쓴다.
+	 *
+	 * @param side   쓰는 손발 (left/right/both)
+	 * @param height 높이 (low/mid/high)
+	 * @param lean   무게중심 (back/center/front)
+	 * @param twist  앞으로 나와 있는 어깨 (left/right)
+	 */
+	public record Form(String side, String height, String lean, String twist) {
+	}
+}

@@ -10,6 +10,12 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.world.InteractionResult;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.server.packs.PackType;
+import com.jun060379.abilitysurvival.client.chosik.ChosikRegistry;
+import com.jun060379.abilitysurvival.client.chosik.ComboScreen;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.KeyMapping;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * 클라이언트 진입점. 모션, 이펙트 렌더링, 단축키, HUD는 여기서 등록한다.
@@ -26,6 +32,19 @@ public class AbilitySurvivalClient implements ClientModInitializer {
 		}
 		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(AbilitySurvival.id("locomotion_tuning"),
 				new LocomotionTuning());
+		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(AbilitySurvival.id("chosik"),
+				new ChosikRegistry());
+		// 초식 조합 화면 (기본 K)
+		KeyMapping.Category category = KeyMapping.Category.register(AbilitySurvival.id("main"));
+		KeyMapping comboKey = KeyMappingHelper.registerKeyMapping(
+				new KeyMapping("key.abilitysurvival.combo", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, category));
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			while (comboKey.consumeClick()) {
+				if (mc.screen == null) {
+					mc.setScreen(new ComboScreen());
+				}
+			}
+		});
 		SkillAnimations.init();
 		ClientTickEvents.END_CLIENT_TICK.register(ComboController::clientTick);
 		// 맞힌 순간 히트스톱 (내 캐릭터, 클라이언트 쪽에서만)

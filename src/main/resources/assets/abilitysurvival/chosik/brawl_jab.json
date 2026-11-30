@@ -1,0 +1,21 @@
+{
+ "name": "잽",
+ "slot": "basic",
+ "animation": "abilitysurvival:brawl_jab",
+ "length": 10,
+ "link": 7,
+ "strike": 3,
+ "push": 0.1,
+ "start": {
+  "side": "left",
+  "height": "mid",
+  "lean": "center",
+  "twist": "left"
+ },
+ "end": {
+  "side": "left",
+  "height": "mid",
+  "lean": "center",
+  "twist": "left"
+ }
+}

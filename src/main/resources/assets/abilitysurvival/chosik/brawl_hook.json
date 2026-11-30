@@ -1,0 +1,21 @@
+{
+ "name": "훅",
+ "slot": "basic",
+ "animation": "abilitysurvival:brawl_hook",
+ "length": 13,
+ "link": 10,
+ "strike": 5,
+ "push": 0.15,
+ "start": {
+  "side": "right",
+  "height": "mid",
+  "lean": "center",
+  "twist": "left"
+ },
+ "end": {
+  "side": "right",
+  "height": "mid",
+  "lean": "center",
+  "twist": "right"
+ }
+}

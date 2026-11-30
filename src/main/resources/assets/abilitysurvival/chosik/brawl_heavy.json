@@ -1,0 +1,21 @@
+{
+ "name": "큰 주먹",
+ "slot": "enhanced",
+ "animation": "abilitysurvival:brawl_heavy",
+ "length": 17,
+ "link": 13,
+ "strike": 7,
+ "push": 0.32,
+ "start": {
+  "side": "right",
+  "height": "mid",
+  "lean": "center",
+  "twist": "left"
+ },
+ "end": {
+  "side": "right",
+  "height": "mid",
+  "lean": "front",
+  "twist": "right"
+ }
+}

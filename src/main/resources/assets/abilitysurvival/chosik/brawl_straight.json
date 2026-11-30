@@ -1,0 +1,21 @@
+{
+ "name": "스트레이트",
+ "slot": "basic",
+ "animation": "abilitysurvival:brawl_straight",
+ "length": 12,
+ "link": 9,
+ "strike": 4,
+ "push": 0.18,
+ "start": {
+  "side": "right",
+  "height": "mid",
+  "lean": "center",
+  "twist": "left"
+ },
+ "end": {
+  "side": "right",
+  "height": "mid",
+  "lean": "front",
+  "twist": "right"
+ }
+}

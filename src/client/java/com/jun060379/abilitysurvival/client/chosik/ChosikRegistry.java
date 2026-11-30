@@ -1,0 +1,66 @@
+package com.jun060379.abilitysurvival.client.chosik;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.jun060379.abilitysurvival.AbilitySurvival;
+import java.io.Reader;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
+import net.minecraft.util.profiling.ProfilerFiller;
+
+/** 초식 목록. assets/abilitysurvival/chosik/*.json 을 읽는다. */
+public final class ChosikRegistry extends SimplePreparableReloadListener<Map<String, Chosik>> {
+	private static volatile Map<String, Chosik> all = Map.of();
+
+	public static Chosik get(String id) {
+		return id == null ? null : all.get(id);
+	}
+
+	public static List<Chosik> forSlot(Chosik.SlotType type) {
+		List<Chosik> list = new ArrayList<>();
+		for (Chosik c : all.values()) {
+			if (c.slot() == type) {
+				list.add(c);
+			}
+		}
+		return list;
+	}
+
+	private static Chosik.Form form(JsonObject o) {
+		return new Chosik.Form(o.get("side").getAsString(), o.get("height").getAsString(), o.get("lean").getAsString(),
+				o.get("twist").getAsString());
+	}
+
+	@Override
+	protected Map<String, Chosik> prepare(ResourceManager manager, ProfilerFiller profiler) {
+		Map<String, Chosik> map = new LinkedHashMap<>();
+		Map<Identifier, Resource> found = manager.listResources("chosik", id -> id.getPath().endsWith(".json"));
+		for (var e : found.entrySet()) {
+			String path = e.getKey().getPath();
+			String id = path.substring(path.lastIndexOf('/') + 1, path.length() - 5);
+			try (Reader reader = e.getValue().openAsReader()) {
+				JsonObject j = JsonParser.parseReader(reader).getAsJsonObject();
+				map.put(id, new Chosik(id, j.get("name").getAsString(),
+						Chosik.SlotType.valueOf(j.get("slot").getAsString().toUpperCase()),
+						j.get("animation").getAsString(), j.get("length").getAsInt(), j.get("link").getAsInt(),
+						j.get("strike").getAsInt(), j.get("push").getAsDouble(), form(j.getAsJsonObject("start")),
+						form(j.getAsJsonObject("end"))));
+			} catch (Exception ex) {
+				AbilitySurvival.LOGGER.error("초식 {} 읽기 실패: {}", path, ex.toString());
+			}
+		}
+		return map;
+	}
+
+	@Override
+	protected void apply(Map<String, Chosik> loaded, ResourceManager manager, ProfilerFiller profiler) {
+		all = Map.copyOf(loaded);
+		AbilitySurvival.LOGGER.info("초식 {}개 로드", loaded.size());
+	}
+}

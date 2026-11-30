@@ -1,0 +1,21 @@
+{
+ "name": "어퍼컷",
+ "slot": "enhanced",
+ "animation": "abilitysurvival:brawl_uppercut",
+ "length": 14,
+ "link": 11,
+ "strike": 6,
+ "push": 0.15,
+ "start": {
+  "side": "left",
+  "height": "low",
+  "lean": "center",
+  "twist": "right"
+ },
+ "end": {
+  "side": "left",
+  "height": "high",
+  "lean": "center",
+  "twist": "left"
+ }
+}
