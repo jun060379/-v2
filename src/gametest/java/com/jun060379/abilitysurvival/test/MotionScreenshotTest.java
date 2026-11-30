@@ -113,6 +113,14 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 			context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_R);
 			context.waitTicks(3);
 			context.takeScreenshot("k5_stance_key");
+			// 실험: 날 방향(굴림) — 가로베기 6가지, 세로베기 4가지
+			String[] rolls = {"roll_h0", "roll_h1", "roll_h2", "roll_h3", "roll_h4", "roll_h5", "roll_v0", "roll_v1", "roll_v2", "roll_v3"};
+			for (String r : rolls) {
+				context.runOnClient(mc -> com.jun060379.abilitysurvival.client.SkillAnimations.play(mc.player,
+						"abilitysurvival-test:" + r));
+				context.waitTicks(3);
+				context.takeScreenshot(r);
+			}
 
 		}
 	}
