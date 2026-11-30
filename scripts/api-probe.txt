@@ -1,6 +1,10 @@
-net.minecraft.client.renderer.entity.state.AvatarRenderState public
-net.minecraft.client.renderer.entity.state.ArmedEntityRenderState public
-net.minecraft.client.renderer.entity.state.EntityRenderState public
-net.minecraft.client.renderer.entity.layers.ItemInHandLayer submit|protected|public
-net.minecraft.world.item.Items registerItem
-net.minecraft.world.item.Item$Properties setId|stacksTo|attributes|sword|durability
+net.minecraft.client.renderer.SubmitNodeCollector submit
+net.minecraft.client.renderer.SubmitNodeCollector$CustomGeometryRenderer
+net.minecraft.client.renderer.OrderedSubmitNodeCollector submit
+com.mojang.blaze3d.vertex.VertexConsumer public
+net.minecraft.client.renderer.entity.state.AvatarRenderState skin|Skin|public
+net.minecraft.client.renderer.entity.player.AvatarRenderer getTextureLocation|Texture|submit|protected
+net.minecraft.client.model.player.PlayerModel public|private|protected
+net.minecraft.client.model.HumanoidModel public
+net.minecraft.world.entity.player.PlayerSkin public
+net.minecraft.client.renderer.rendertype.RenderTypes entity
