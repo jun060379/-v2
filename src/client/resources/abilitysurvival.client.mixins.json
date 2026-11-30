@@ -6,7 +6,8 @@
 		"LivingEntitySwingMixin",
 		"MinecraftAttackMixin",
 		"MinecraftInvoker",
-		"ItemInHandLayerMixin"
+		"ItemInHandLayerMixin",
+		"ItemStackRenderStateMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

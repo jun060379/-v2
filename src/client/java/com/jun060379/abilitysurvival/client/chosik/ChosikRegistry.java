@@ -72,7 +72,7 @@ public final class ChosikRegistry extends SimplePreparableReloadListener<Map<Str
 						j.has("stance") ? j.get("stance").getAsString() : "brawl", slots,
 						j.has("attack") ? j.get("attack").getAsString() : "strike",
 						j.get("animation").getAsString(), j.get("length").getAsInt(), j.get("link").getAsInt(),
-						j.get("strike").getAsInt(), moves(j), form(j.getAsJsonObject("start")),
+						j.get("strike").getAsInt(), moves(j), j.has("roll") ? j.get("roll").getAsDouble() : 0, form(j.getAsJsonObject("start")),
 						form(j.getAsJsonObject("end"))));
 			} catch (Exception ex) {
 				AbilitySurvival.LOGGER.error("초식 {} 읽기 실패: {}", path, ex.toString());

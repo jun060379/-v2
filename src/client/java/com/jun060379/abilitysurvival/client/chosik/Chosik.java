@@ -14,11 +14,12 @@ package com.jun060379.abilitysurvival.client.chosik;
  * @param link      다음 초식으로 이어칠 수 있는 시점 (상성에 따라 앞뒤로 조정됨)
  * @param strike    타격 순간
  * @param moves     몸이 실제로 움직이는 순간들 (양수 = 앞으로, 음수 = 뒤로 빠짐)
+ * @param roll      검을 칼날 축으로 굴리는 각도(도). 가로베기 90 = 칼면 수평 (손에 든 검만)
  * @param start     시작 자세
  * @param end       끝 자세
  */
 public record Chosik(String id, String name, String stance, java.util.Set<SlotType> slots, String attack, String animation, int length, int link, int strike,
-		java.util.List<Move> moves, Form start, Form end) {
+		java.util.List<Move> moves, double roll, Form start, Form end) {
 
 	public boolean fits(SlotType type) {
 		return slots.contains(type);

@@ -35,6 +35,7 @@ public final class BasicAttackAnimations {
 			Chosik c = ComboController.nextStep();
 			if (c != null) {
 				SkillAnimations.play(player, c.animation());
+				com.jun060379.abilitysurvival.client.gear.SwordState.setRoll(player, c.roll(), c.length());
 			}
 			return;
 		}
@@ -50,5 +51,6 @@ public final class BasicAttackAnimations {
 		}
 		OTHERS.put(player.getUUID(), new State(index, now));
 		SkillAnimations.play(player, seq.get(index).animation());
+		com.jun060379.abilitysurvival.client.gear.SwordState.setRoll(player, seq.get(index).roll(), seq.get(index).length());
 	}
 }

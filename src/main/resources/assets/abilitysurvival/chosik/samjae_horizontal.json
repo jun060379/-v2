@@ -26,5 +26,6 @@
   "height": "mid",
   "lean": "center",
   "twist": "right"
- }
+ },
+ "roll": 90
 }

@@ -26,5 +26,6 @@
   "height": "low",
   "lean": "front",
   "twist": "right"
- }
+ },
+ "roll": 0
 }
