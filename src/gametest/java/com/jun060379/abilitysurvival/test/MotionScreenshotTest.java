@@ -22,6 +22,14 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 			orbit(context, singleplayer, "m3_side", 90);
 			orbit(context, singleplayer, "m4_back45", 135);
 			orbit(context, singleplayer, "m5_back", 180);
+			// 체형 수치 비교: 남성형 / 곡선 강조
+			shape(context, 0f, 1f, 1f);
+			orbit(context, singleplayer, "n1_flat_front45", 45);
+			orbit(context, singleplayer, "n2_flat_side", 90);
+			shape(context, 1f, 1.15f, 0.9f);
+			orbit(context, singleplayer, "n3_curvy_front45", 45);
+			orbit(context, singleplayer, "n4_curvy_side", 90);
+			shape(context, 0.6f, 1f, 1f);
 			endOrbit(context, singleplayer);
 			context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 			context.waitTicks(5);
@@ -138,11 +146,21 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 		sp.getServer().runCommand("kill @e[type=armor_stand]");
 		sp.getServer().runCommand("execute as @p at @s rotated ~" + yaw
 				+ " 0 positioned ^ ^1.0 ^2.4 run summon armor_stand ~ ~ ~ {Invisible:1b,NoGravity:1b,Marker:1b}");
-		sp.getServer().runCommand("execute as @e[type=armor_stand,limit=1] at @s facing entity @p feet run tp @s ~ ~ ~ ~ 0");
 		context.waitTicks(4);
 		context.runOnClient(mc -> {
 			for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
 				if (e instanceof net.minecraft.world.entity.decoration.ArmorStand) {
+					// 거치대 → 플레이어 몸 가운데 방향으로 직접 돌림
+					double dx = mc.player.getX() - e.getX();
+					double dz = mc.player.getZ() - e.getZ();
+					double dy = (mc.player.getY() + 0.9) - e.getEyeY();
+					float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+					float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+					e.setYRot(yaw);
+					e.yRotO = yaw;
+					e.setXRot(pitch);
+					e.xRotO = pitch;
+					e.setYHeadRot(yaw);
 					mc.setCameraEntity(e);
 				}
 			}
@@ -161,5 +179,14 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 		});
 		sp.getServer().runCommand("kill @e[type=armor_stand]");
 		context.waitTicks(2);
+	}
+
+	private static void shape(ClientGameTestContext context, float chest, float hip, float waist) {
+		context.runOnClient(mc -> {
+			var b = com.jun060379.abilitysurvival.client.appearance.BodyShape.get();
+			b.chest = chest;
+			b.hip = hip;
+			b.waist = waist;
+		});
 	}
 }
