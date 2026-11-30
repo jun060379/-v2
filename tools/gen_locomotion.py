@@ -7,7 +7,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from motionlib import build, mirror, write
+from motionlib import build, mirror, write, two_hand
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "src/main/resources/assets/abilitysurvival/player_animations/locomotion.json")
 
@@ -149,18 +149,18 @@ run_jump = [
 ]
 
 # 검 전투 대기 (삼재검법): 오른발 앞, 칼끝 겨눔, 왼손 검지 가슴 앞
-SWORD_GUARD = {
-    "right_item": {"rot": [60, 0, 0]},   # 손목(검 각도) 실험값
-    "body": {"rot": [0, -15, 0]}, "torso": {"rot": [0, -5, 0]},
-    "right_arm": {"rot": [-35, 0, 2], "pos": [0, 0, 0], "bend": 5},
-    "left_arm": {"rot": [-50, 0, 15], "pos": [0, 0, 0], "bend": 100},
-    "right_leg": {"rot": [-18, 0, 3], "bend": 20},
-    "left_leg": {"rot": [15, 0, -3], "bend": 25},
+_LEFT, _ = two_hand([-45, 0, -45], 5)
+SWORD_GUARD = {   # 양손 쥐기 (gen_sword.py 의 SWORD_READY 와 같음)
+    "right_item": {"rot": [30, 0, 0]},
+    "body": {"rot": [0, -10, 0]}, "torso": {"rot": [0, -4, 0]},
+    "right_arm": {"rot": [-45, 0, -45], "pos": [0, 0, 0], "bend": 5},
+    "left_arm": {**_LEFT, "pos": [0, 0, 0]},
+    "right_leg": {"rot": [-18, 0, 3], "bend": 22},
+    "left_leg": {"rot": [15, 0, -3], "bend": 26},
 }
 sword_guard_idle = [
     (0.0, SWORD_GUARD),
-    (0.6, {"right_arm": {"rot": [-37, 0, 2], "bend": 7}, "left_arm": {"rot": [-52, 0, 15], "bend": 104},
-           "right_leg": {"rot": [-18, 0, 3], "bend": 26}, "left_leg": {"rot": [15, 0, -3], "bend": 31}}),
+    (0.6, {"right_leg": {"rot": [-18, 0, 3], "bend": 28}, "left_leg": {"rot": [15, 0, -3], "bend": 32}}),
     (1.2, SWORD_GUARD),
 ]
 sg_contact = {**SWORD_GUARD, "right_leg": {"rot": [-24, 0, 3], "bend": 22}, "left_leg": {"rot": [18, 0, -3], "bend": 24}}

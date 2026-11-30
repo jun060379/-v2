@@ -105,3 +105,60 @@ def write(path, anims):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     json.dump(data, open(path, "w"), indent=1)
     print(path)
+
+
+# ---- 양손 쥐기: 왼손을 오른손 바로 아래(손잡이)에 붙이는 왼팔 각도 찾기 (미리보기와 같은 좌표·회전 순서)
+def _rot(xd, yd, zd):
+    import numpy as np
+    x, y, z = (math.radians(v) for v in (xd, yd, zd))
+    cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
+    rx = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
+    ry = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
+    rz = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]])
+    return rz @ ry @ rx
+
+
+def hand_pos(side, rot, fold, along=9.0):
+    """팔 끝(손) 위치. side='right'/'left', rot=[x,y,z]도, fold=팔꿈치 접힌 정도(도). 모델 좌표(y 아래+, 정면 -z)"""
+    import numpy as np
+    pivot = np.array([-5.0 if side == "right" else 5.0, 2.0, 0.0])
+    cxo = -1.0 if side == "right" else 1.0
+    elbow = np.array([cxo, 4.0, 0.0])
+    hand = np.array([cxo, along, 0.0])
+    lower = _rot(-fold, 0, 0) @ (hand - elbow) + elbow  # 팔꿈치는 앞으로 접힘 (게임 값 = -fold)
+    return pivot + _rot(*rot) @ lower
+
+
+def two_hand(right_rot, right_fold, grip_gap=1.8):
+    """오른손 바로 옆 grip_gap 픽셀 지점에 왼손이 오도록 왼팔 [rot, fold] 를 찾는다 (X·Y·Z 회전 + 팔꿈치)."""
+    import numpy as np
+    import numpy as np
+    target = hand_pos("right", right_rot, right_fold, 9.0) + np.array([grip_gap, 0.6, 0.3])  # 오른손 바로 옆(캐릭터 왼쪽)
+    def err(x, y, z, f):
+        return float(np.linalg.norm(hand_pos("left", [x, y, z], f) - target))
+    best = None
+    for x in range(-200, 61, 10):
+        for y in range(-60, 61, 20):
+            for z in range(-30, 91, 10):
+                for f in range(0, 141, 20):
+                    d = err(x, y, z, f)
+                    if best is None or d < best[0]:
+                        best = (d, x, y, z, f)
+    step = 5
+    while step >= 1:
+        improved = True
+        while improved:
+            improved = False
+            d0, x, y, z, f = best
+            for dx, dy, dz, df in ((step, 0, 0, 0), (-step, 0, 0, 0), (0, step, 0, 0), (0, -step, 0, 0),
+                                   (0, 0, step, 0), (0, 0, -step, 0), (0, 0, 0, step), (0, 0, 0, -step)):
+                nf = min(150, max(0, f + df))
+                d = err(x + dx, y + dy, z + dz, nf)
+                if d < best[0] - 1e-6:
+                    best = (d, x + dx, y + dy, z + dz, nf)
+                    improved = True
+        step //= 2 if step > 1 else 2
+        if step == 0:
+            break
+    d, x, y, z, f = best
+    return {"rot": [x, y, z], "bend": f}, d
