@@ -109,6 +109,15 @@ public class MotionScreenshotTest implements FabricClientGameTest {
 			context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_R);
 			context.waitTicks(3);
 			context.takeScreenshot("k5_stance_key");
+
+			// 실험: 손목(right_item) 각도 10가지 — 양손 대기 자세 고정, 칼끝이 정면을 향하는 값 찾기
+			for (int i = 0; i < 10; i++) {
+				final int n = i;
+				context.runOnClient(mc -> com.jun060379.abilitysurvival.client.SkillAnimations.play(mc.player,
+						"abilitysurvival-test:wcal_" + n));
+				context.waitTicks(3);
+				context.takeScreenshot("w" + n);
+			}
 		}
 	}
 }
