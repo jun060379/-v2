@@ -10,7 +10,7 @@ for j in $(find ~/.gradle .gradle -name '*.jar' 2>/dev/null | grep -i minecraft 
 done
 [[ -n "$JAR" ]] || { echo "::warning title=api probe::minecraft jar not found"; exit 0; }
 # Fabric API 렌더링 모듈도 같이 검색 (fabric: 접두어)
-FJAR=$(find ~/.gradle -name 'fabric-rendering-v1*.jar' 2>/dev/null | grep -v sources | head -1)
+FJAR=$(find ~/.gradle -name 'fabric-*.jar' 2>/dev/null | grep -v sources | tr '\n' ':')
 emit() { python3 -c "import sys;t=sys.stdin.read()[:3800].replace('%','%25').replace('\r','').replace('\n','%0A');print('::notice title=api probe '+sys.argv[1]+'::'+t)" "$1"; }
 while read -r cls pat; do
 	[[ -z "$cls" || "$cls" == \#* ]] && continue
@@ -20,6 +20,10 @@ while read -r cls pat; do
 	fi
 	if [[ "$cls" == code:* ]]; then
 		c="${cls#code:}"; javap -cp "$JAR" -c -p "${c%%#*}" 2>&1 | grep -E "invoke|Method|public|private" | head -60 | emit "code ${c##*.}"
+		continue
+	fi
+	if [[ "$cls" == flist:* ]]; then
+		for j in ${FJAR//:/ }; do unzip -l "$j" | awk '{print $4}' | grep -i "${cls#flist:}" | grep -v '\$'; done | sort -u | head -60 | emit "flist"
 		continue
 	fi
 	if [[ "$cls" == list:* ]]; then

@@ -1,1 +1,6 @@
-net.minecraft.world.entity.Avatar public
+list:net/minecraft/client/gui/
+net.minecraft.client.gui.screens.Screen render|init|Renderable|onClose|isPause|extract|keyPressed|mouseClicked|protected .*\(
+net.minecraft.client.gui.components.Button builder|public static|create
+net.minecraft.client.KeyMapping public
+flist:keybind
+flist:keymapping
