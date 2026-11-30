@@ -45,6 +45,11 @@ public class ScabbardLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	/** 허리에 거는 기준: 왼쪽 엉덩이 앞쪽, 검집은 뒤로 비스듬히 내려감 */
 	private static PartPose hang() {
 		// 개선 모델이면 골반이 좁고 높음 (PrettyBodyLayer: 몸통 9, 골반 반폭 2.75)
+		if (com.jun060379.abilitysurvival.client.avatar.AvatarRegistry.active() != null
+				|| !com.jun060379.abilitysurvival.client.appearance.BodyShape.get().avatar.isEmpty()) {
+			// 아바타(소체 기준): 골반 반폭 2.8, 높이 8.5~9.8
+			return PartPose.offsetAndRotation(3.1f, 8.9f, -0.9f, 1.05f, 0f, -0.12f);
+		}
 		if (com.jun060379.abilitysurvival.client.appearance.BodyShape.get().enabled) {
 			return PartPose.offsetAndRotation(3.4f, 8.2f, -0.9f, 1.05f, 0f, -0.12f);
 		}

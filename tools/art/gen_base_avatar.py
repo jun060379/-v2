@@ -17,8 +17,8 @@ ROOT = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'main', 'resou
 NAME = 'base_f'
 
 # ── 색 ──────────────────────────────
-SKIN = (250, 224, 208)
-SKIN_DK = (226, 188, 172)
+SKIN = (255, 218, 196)
+SKIN_DK = (236, 184, 162)
 BLUSH = (246, 176, 176)
 HAIR = (46, 42, 60)
 HAIR_HI = (92, 86, 122)
