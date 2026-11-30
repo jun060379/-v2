@@ -6,8 +6,6 @@ import com.zigythebird.playeranim.api.PlayerAnimationFactory;
 import com.zigythebird.playeranimcore.animation.AnimationData;
 import com.zigythebird.playeranimcore.animation.layered.IAnimation;
 import com.zigythebird.playeranimcore.bones.PlayerAnimBone;
-import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.Identifier;
@@ -90,9 +88,6 @@ public final class LocomotionAnimations {
 		@Override
 		public void setupAnim(AnimationData state) {
 			partial = state.getPartialTick();
-			if (DEBUG_SETUP++ < 3) {
-				AbilitySurvival.LOGGER.info("[이동 확인] setupAnim 호출됨 current={}", current);
-			}
 		}
 
 		/** 한 클립에서 뼈 하나의 값을 out[회전xyz, 위치xyz, 굽힘]에 덮어씀. 그 뼈가 없으면 false */
@@ -125,10 +120,6 @@ public final class LocomotionAnimations {
 		@Override
 		@SuppressWarnings("removal")
 		public void get3DTransform(@NotNull PlayerAnimBone bone) {
-			boolean dbg = DEBUG_CALLS++ < 14;
-			if (dbg) {
-				AbilitySurvival.LOGGER.info("[이동 확인] get3DTransform 호출 bone={} 들어온 회전={}", bone.getName(), bone.rotation);
-			}
 			MotionClips.Clip clip = MotionClips.get(current);
 			if (clip == null) {
 				return;
@@ -154,25 +145,24 @@ public final class LocomotionAnimations {
 			bone.rotation.set(out[0], out[1], out[2]);
 			bone.position.set(out[3], out[4], out[5]);
 			bone.bend = out[6];
-			if (dbg) {
-				AbilitySurvival.LOGGER.info("[이동 확인]   → 넣은 회전={} 위치={} 굽힘={} (w={}, has={})", bone.rotation, bone.position, out[6], w, has);
-			}
 		}
 	}
 
-	private static final Map<Avatar, Layer> LAYERS = new WeakHashMap<>();
-	static int DEBUG_CALLS, DEBUG_SETUP;
+	/**
+	 * 플레이어의 이동 레이어는 PAL에게 직접 물어서 가져온다.
+	 * (WeakHashMap 등 Map에 플레이어를 키로 넣으면 안 됨: 마크의 Entity는 번호(id)로 같음을 판정해서,
+	 *  싱글플레이에서 서버 쪽 플레이어와 화면 쪽 플레이어가 같은 키로 섞인다 — 이 때문에 이동 모션이 안 나왔었음)
+	 */
+	private static Layer layerOf(Avatar player) {
+		return com.zigythebird.playeranim.api.PlayerAnimationAccess.getPlayerAnimationLayer(player, LAYER) instanceof Layer l ? l : null;
+	}
 
 	private LocomotionAnimations() {
 	}
 
 	public static void init() {
 		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, 1000, player -> {
-			Layer layer = new Layer();
-			AbilitySurvival.LOGGER.info("[이동 확인] 레이어 생성: 플레이어 객체={} 종류={} 레이어={}",
-					System.identityHashCode(player), player.getClass().getSimpleName(), System.identityHashCode(layer));
-			LAYERS.put(player, layer);
-			return layer;
+			return player.level().isClientSide() ? new Layer() : null;
 		});
 	}
 
@@ -215,22 +205,12 @@ public final class LocomotionAnimations {
 	private static int joinTicks = -1;
 
 	private static void report(Minecraft mc) {
-		Layer me = LAYERS.get(mc.player);
+		Layer me = layerOf(mc.player);
 		String msg = "[이동 모션 확인] 파일: " + MotionClips.status + " | 레이어: "
 				+ (me == null ? "내 캐릭터에 안 붙음" : "붙음, 지금 " + (me.current == null ? "없음" : me.current)
 						+ (me.isActive() ? " (켜짐)" : " (꺼짐)"))
-				+ " | 등록된 레이어 수: " + LAYERS.size();
+				;
 		mc.player.sendSystemMessage(net.minecraft.network.chat.Component.literal(msg));
-		// PAL 목록에 실제로 든 레이어와 내 레이어가 같은 객체인지
-		var byId = com.zigythebird.playeranim.api.PlayerAnimationAccess.getPlayerAnimationLayer(mc.player, LAYER);
-		AbilitySurvival.LOGGER.info("[이동 확인] 내 레이어={} / PAL id로 찾은 레이어={} / 같음={}",
-				System.identityHashCode(me), System.identityHashCode(byId), me == byId);
-		var mgr = com.zigythebird.playeranim.api.PlayerAnimationAccess.getPlayerAnimManager(mc.player);
-		for (var pair : mgr.getLayers()) {
-			AbilitySurvival.LOGGER.info("[이동 확인] PAL 목록: 우선순위={} 종류={} 객체={} 켜짐={}", pair.left(),
-					pair.right().getClass().getSimpleName(), System.identityHashCode(pair.right()), pair.right().isActive());
-		}
-		AbilitySurvival.LOGGER.info("[이동 확인] 관리자 켜짐={} / 내 플레이어 객체={}", mgr.isActive(), System.identityHashCode(mc.player));
 	}
 
 	public static void clientTick(Minecraft mc) {
@@ -245,7 +225,7 @@ public final class LocomotionAnimations {
 			joinTicks = 0;
 		}
 		for (var p : mc.level.players()) {
-			Layer s = LAYERS.get(p);
+			Layer s = layerOf(p);
 			if (s == null) {
 				continue;
 			}

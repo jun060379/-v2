@@ -22,14 +22,17 @@ import net.minecraft.resources.Identifier;
  */
 public final class SkillAnimations {
 	public static final Identifier LAYER = AbilitySurvival.id("skill");
-	private static final Map<Avatar, SpeedModifier> SPEEDS = new WeakHashMap<>();
+	/** 히트스톱용 속도 조절 (내 캐릭터 것만). Map에 플레이어를 키로 넣지 않는다 (Entity는 id로 같음 판정 → 싱글플레이에서 서버·화면 플레이어가 섞임) */
 
 	/** 내 캐릭터의 모션 재생 속도 (히트스톱에 사용: 0 = 멈춤, 1 = 정상) */
 	public static void setLocalSpeed(float speed) {
 		var player = Minecraft.getInstance().player;
-		SpeedModifier mod = player == null ? null : SPEEDS.get(player);
-		if (mod != null) {
-			mod.speed = speed;
+		if (player != null && PlayerAnimationAccess.getPlayerAnimationLayer(player, LAYER) instanceof PlayerAnimationController c) {
+			for (var m : c.getModifiers()) {
+				if (m instanceof SpeedModifier sm) {
+					sm.speed = speed;
+				}
+			}
 		}
 	}
 
@@ -42,7 +45,6 @@ public final class SkillAnimations {
 			// 히트스톱용 속도 조절
 			SpeedModifier speed = new SpeedModifier(1f);
 			controller.addModifierLast(speed);
-			SPEEDS.put(player, speed);
 			return controller;
 		});
 
