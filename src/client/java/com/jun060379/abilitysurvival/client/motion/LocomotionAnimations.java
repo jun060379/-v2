@@ -11,6 +11,8 @@ import com.zigythebird.playeranimcore.enums.PlayState;
 import java.util.Map;
 import java.util.WeakHashMap;
 import com.jun060379.abilitysurvival.client.CombatState;
+import com.jun060379.abilitysurvival.client.SkillAnimations;
+import com.zigythebird.playeranim.api.PlayerAnimationAccess;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -119,8 +121,14 @@ public final class LocomotionAnimations {
 		if (mc.level == null) {
 			return;
 		}
-		if (debug && mc.player != null && !STATES.containsKey(mc.player) && ++debugTimer % 40 == 0) {
-			showDebug(mc, "이동 레이어가 내 캐릭터에 안 붙음");
+		if (debug && mc.player != null && ++debugTimer % 10 == 0) {
+			State me = STATES.get(mc.player);
+			var skill = PlayerAnimationAccess.getPlayerAnimationLayer(mc.player, SkillAnimations.LAYER);
+			double vx = mc.player.getX() - mc.player.xo, vz = mc.player.getZ() - mc.player.zo;
+			showDebug(mc, me == null ? "이동 레이어가 내 캐릭터에 안 붙음"
+					: (me.current == null ? "꺼짐" : me.current) + " | 이동층 " + (me.controller.isActive() ? "재생중" : "멈춤")
+							+ " | 공격층 " + (skill != null && skill.isActive() ? "켜짐" : "꺼짐")
+							+ String.format(" | 속도 %.2f", Math.sqrt(vx * vx + vz * vz)));
 		}
 		for (var p : mc.level.players()) {
 			State s = STATES.get(p);
@@ -201,9 +209,5 @@ public final class LocomotionAnimations {
 					AbstractFadeModifier.standardFadeIn(FADE_TICKS, EasingType.EASE_IN_OUT_SINE), a, false);
 		}
 		s.current = anim;
-		var mc = Minecraft.getInstance();
-		if (mc.player != null && STATES.get(mc.player) == s) {
-			showDebug(mc, anim + (s.controller.isActive() ? "" : " (재생 안 됨)"));
-		}
 	}
 }
